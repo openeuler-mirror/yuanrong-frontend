@@ -103,7 +103,7 @@ func TestSandboxDirectRouteForwardsToLocalSandboxRouter(t *testing.T) {
 	req.Header.Set("X-Auth", "token")
 	req.Header.Set("X-Internal-Tenant", "spoofed-tenant")
 	req.Header.Set("X-Forwarded-Proto", "https")
-	req.Header.Set(constant.CaaSHeaderTraceID, "trace-direct")
+	req.Header.Set(constant.HeaderTraceID, "trace-direct")
 	resp, err := server.Client().Do(req)
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
