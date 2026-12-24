@@ -257,11 +257,6 @@ const (
 	// CancelGeneralizePod user update function metadata to cancel generalize pod while generalizing is not finished
 	CancelGeneralizePod = 150439
 
-	// ScaleUpRequestErrCode failed to send scale up request to worker-manager
-	ScaleUpRequestErrCode = 214501
-	// ScaleUpRequestErrMsg -
-	ScaleUpRequestErrMsg = "send scale up request to worker-manager error"
-
 	// SpecificInstanceNotFound -
 	SpecificInstanceNotFound = 150460
 	// InstanceExceedConcurrency -

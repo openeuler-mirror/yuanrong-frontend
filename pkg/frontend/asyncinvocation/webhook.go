@@ -48,9 +48,6 @@ func webhookClientTimeout() time.Duration {
 	return 10 * time.Second // default
 }
 
-// webhookClient is the HTTP client for webhook requests (timeout set dynamically)
-var webhookClient *http.Client
-
 // SendWebhook sends the webhook notification with retry.
 func SendWebhook(ctx context.Context, url string, payload *WebhookPayload) error {
 	if url == "" {
@@ -146,7 +143,7 @@ func NewWebhookPayload(result *AsyncResult) *WebhookPayload {
 		RequestID:   result.RequestID,
 		Status:      result.Status,
 		StatusCode:  result.StatusCode,
-		CompletedAt:  time.Now(),
+		CompletedAt: time.Now(),
 	}
 
 	if result.Status == StatusCompleted && len(result.RespBody) > 0 {

@@ -26,14 +26,12 @@ import (
 	"frontend/pkg/common/faas_common/etcd3"
 	"frontend/pkg/common/faas_common/instance"
 	"frontend/pkg/common/faas_common/types"
-	wisecloudtypes "frontend/pkg/common/faas_common/wisecloudtool/types"
 )
 
 func TestParseInstanceConfigFromEtcdEvent(t *testing.T) {
 	convey.Convey("Test ParseInstanceConfigFromEtcdEvent", t, func() {
 		testConfig := &Configuration{
 			InstanceMetaData: types.InstanceMetaData{PoolID: "test"},
-			NuwaRuntimeInfo:  wisecloudtypes.NuwaRuntimeInfo{WisecloudRuntimeId: "runtime1"},
 		}
 		testConfigData, _ := json.Marshal(testConfig)
 

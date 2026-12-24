@@ -22,7 +22,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 	"strings"
 	"sync"
 	"time"
@@ -62,8 +61,6 @@ var (
 
 	// subject -
 	subject = subscriber.NewSubject()
-
-	enableAgentCRDRegistry = os.Getenv(constant.EnableAgentCRDRegistry) != ""
 )
 
 // GetFunctionMetaDataSubject -
@@ -98,9 +95,6 @@ func LoadFuncSpecWithPath(path string, traceID string) (*types.FuncSpec, bool) {
 
 // LoadFuncSpec load funcSpec by function key
 func LoadFuncSpec(funcKey string) (*types.FuncSpec, bool) {
-	if funcSpec := loadFromCrSpecMap(funcKey); funcSpec != nil {
-		return funcSpec, true
-	}
 	value, ok := funcSpecMap.Load(funcKey)
 	if !ok {
 		return fetchMetaEtcdWithSingleFlight(funcKey)
@@ -110,21 +104,6 @@ func LoadFuncSpec(funcKey string) (*types.FuncSpec, bool) {
 		return nil, false
 	}
 	return funcSpec, true
-}
-
-func loadFromCrSpecMap(funcKey string) *types.FuncSpec {
-	if enableAgentCRDRegistry {
-		value, ok := funcCrSpecMap.Load(funcKey)
-		if !ok {
-			return nil
-		}
-		funcSpec, ok := value.(*types.FuncSpec)
-		if !ok {
-			return nil
-		}
-		return funcSpec
-	}
-	return nil
 }
 
 // ProcessUpdate process update FuncSpec
@@ -140,12 +119,9 @@ func ProcessUpdate(etcdKey string, value []byte, etcdType string) error {
 	if err != nil {
 		return err
 	}
-	specValue, exist := funcSpecMap.Load(functionKey)
-	preFuncSpec, ok := specValue.(*types.FuncSpec)
-	if etcdType == etcd3.CAEMeta && exist && ok && preFuncSpec.ETCDType != etcd3.CAEMeta {
-		// CAE ETCD 不能覆盖 FAAS ETCD 数据
-		log.GetLogger().Infof("function from meta etcd exists, skip update from cae, key %s", functionKey)
-		return nil
+	var preFuncSpec *types.FuncSpec
+	if specValue, exist := funcSpecMap.Load(functionKey); exist {
+		preFuncSpec, _ = specValue.(*types.FuncSpec)
 	}
 	log.GetLogger().Infof("store new metadata: %s， etcdType %s", functionKey, etcdType)
 	funcSpecMap.Store(functionKey, currFuncSpec)
@@ -214,10 +190,6 @@ func ProcessDelete(etcdKey string, ETCDType string) error {
 	specValue, exist := funcSpecMap.Load(functionKey)
 	spec, ok := specValue.(*types.FuncSpec)
 	if exist && ok {
-		if ETCDType == etcd3.CAEMeta && spec.ETCDType != etcd3.CAEMeta {
-			log.GetLogger().Infof("function from meta etcd exists, skip delete from cae, key %s", functionKey)
-			return nil
-		}
 		funcSpecMap.Delete(functionKey)
 		if spec.FuncMetaData.BusinessType == constant.BusinessTypeServe &&
 			len(spec.ExtendedMetaData.ServeDeploySchema.Applications) != 0 {
@@ -246,22 +218,6 @@ func getFunctionKeyInfo(etcdKey string) (funcKeyInfo, error) {
 		funcName: keys[funcNameIndex],
 		version:  keys[versionIndex],
 	}, nil
-}
-
-func getFunctionWithVersion(funcName string, version string) string {
-	name := getNoPrefixFuncName(funcName)
-	if version == constant.DefaultURNVersion {
-		return name
-	}
-	return fmt.Sprintf("%s:%s", name, version)
-}
-
-func getNoPrefixFuncName(name string) string {
-	lastIndex := strings.LastIndex(name, "@")
-	if lastIndex > 0 {
-		return name[lastIndex+1:]
-	}
-	return name
 }
 
 func fetchMetaEtcdWithSingleFlight(funcKey string) (*types.FuncSpec, bool) {

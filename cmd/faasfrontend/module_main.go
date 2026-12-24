@@ -32,7 +32,6 @@ import (
 	"frontend/pkg/frontend/asyncinvocation"
 	"frontend/pkg/frontend/common/util"
 	"frontend/pkg/frontend/config"
-	"frontend/pkg/frontend/functiontask"
 	"frontend/pkg/frontend/invocation"
 	"frontend/pkg/frontend/metrics"
 	"frontend/pkg/frontend/middleware"
@@ -161,5 +160,4 @@ func setupModuleFrontend(stopCh <-chan struct{}) error {
 func updateConfig() {
 	cfg := config.GetConfig()
 	monitor.SetMemoryControlConfig(cfg.MemoryControlConfig)
-	functiontask.GetBusProxies().UpdateConfig()
 }

@@ -19,10 +19,7 @@ package queue
 
 import "errors"
 
-const (
-	// keyNotFoundIndex stands for index of a non exist key
-	keyNotFoundIndex = -1
-)
+const ()
 
 var (
 	// ErrObjectNotFound is the error of object not found

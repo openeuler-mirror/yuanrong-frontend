@@ -445,7 +445,6 @@ func TestGetPodNameByInstanceID(t *testing.T) {
 
 func TestIsCAEFunc(t *testing.T) {
 	assert.Equal(t, true, IsCAEFunc(constant.BusinessTypeCAE))
-	assert.Equal(t, false, IsCAEFunc(constant.WorkerManagerApplier))
 }
 
 func TestIsDirectFunc(t *testing.T) {

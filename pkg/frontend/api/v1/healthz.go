@@ -26,7 +26,6 @@ import (
 
 	"frontend/pkg/common/faas_common/constant"
 	"frontend/pkg/common/faas_common/datasystemclient"
-	"frontend/pkg/frontend/clusterhealth"
 )
 
 // 区分健康检查方式
@@ -49,12 +48,6 @@ func HealthzHandler(ctx *gin.Context) {
 		}
 	}
 	ctx.Writer.WriteHeader(http.StatusOK)
-}
-
-// ClusterHealthHandler -
-func ClusterHealthHandler(ctx *gin.Context) {
-	clusterhealth.CheckClusterHealth(ctx.Writer, ctx.Request)
-	return
 }
 
 func checkLocalDataSystemStatusReady() bool {

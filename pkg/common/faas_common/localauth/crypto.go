@@ -17,19 +17,6 @@
 // Package localauth authenticates requests by local configmaps
 package localauth
 
-import (
-	"sync"
-)
-
-var (
-	algorithm     = "aeswithkey"
-	once          sync.Once
-)
-
-func initCrypto() error {
-	return nil
-}
-
 // Decrypt decrypts a cypher text using a certain algorithm
 func Decrypt(src string) ([]byte, error) {
 	var text []byte

@@ -24,7 +24,6 @@ import (
 
 	"frontend/pkg/common/faas_common/etcd3"
 	"frontend/pkg/common/faas_common/types"
-	wisecloudtypes "frontend/pkg/common/faas_common/wisecloudtool/types"
 )
 
 const (
@@ -42,8 +41,6 @@ const (
 	insConfigTenantKeyIndex    = 6
 	insConfigFunctionKeyIndex  = 8
 	insConfigLabelKeyIndex     = 12
-
-	functionClusterKeyIdx = 5
 
 	// InsConfigEtcdPrefix - 函数实例配置项元数据key前缀
 	InsConfigEtcdPrefix = "/instances"
@@ -91,8 +88,7 @@ func ParseInstanceConfigFromEtcdEvent(etcdKey string, etcdValue []byte) (*Config
 type Configuration struct {
 	FuncKey          string
 	InstanceLabel    string
-	InstanceMetaData types.InstanceMetaData         `json:"instanceMetaData" valid:",optional"`
-	NuwaRuntimeInfo  wisecloudtypes.NuwaRuntimeInfo `json:"nuwaRuntimeInfo" valid:",optional"`
+	InstanceMetaData types.InstanceMetaData `json:"instanceMetaData" valid:",optional"`
 }
 
 // DeepCopy return a Configuration Copy

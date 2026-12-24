@@ -53,11 +53,6 @@ const (
 	DefaultCertFile = "/home/sn/resource/redis-secret/cert.pem"
 	// DefaultKeyFile is the default key file for tls client
 	DefaultKeyFile = "/home/sn/resource/redis-secret/key.pem"
-	// redisStringFile is the temp file to store string type data of redis
-	redisStringFile = "/tmp/redis-string"
-	// redisStringFile is the temp file to store slice type data of redis
-	redisSliceFile = "/tmp/redis-slice"
-	redisSeparator = "%WITH%"
 
 	// the detection is performed every 5 seconds.
 	healthCheckIntervalTime = 5
@@ -69,9 +64,6 @@ const (
 	redisReconnectionInternal = 10 * time.Second
 	// DefaultRedisContextTimeout -
 	DefaultRedisContextTimeout = time.Second
-
-	redisRetryTimes    = 3
-	redisRetryInterval = 100 * time.Millisecond
 )
 
 var (
@@ -82,13 +74,6 @@ var (
 		option:    redisClientOption{},
 		connected: false,
 		RWMutex:   sync.RWMutex{},
-	}
-	// defaultTimeoutConf is the default timeout conf
-	defaultTimeoutConf = TimeoutConf{
-		DialTimeout:  defaultDialTimeout,
-		ReadTimeout:  defaultReadTimeout,
-		WriteTimeout: defaultWriteTimeout,
-		IdleTimeout:  defaultIdleTimeout,
 	}
 )
 

@@ -17,14 +17,13 @@
 package asyncinvocation
 
 import (
-	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
 
+	log "frontend/pkg/common/faas_common/logger/log"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
-	log "frontend/pkg/common/faas_common/logger/log"
 )
 
 var (
@@ -179,6 +178,3 @@ func FormatStatusForMetrics(statusCode int, hasError bool) string {
 }
 
 // strconv for metrics - helper to avoid allocations.
-func formatInt64(n int64) string {
-	return strconv.FormatInt(n, 10)
-}

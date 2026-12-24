@@ -21,11 +21,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/agiledragon/gomonkey/v2"
 	"github.com/gin-gonic/gin"
 	"github.com/smartystreets/goconvey/convey"
-
-	"frontend/pkg/frontend/clusterhealth"
 )
 
 func TestHealthzHandler(t *testing.T) {
@@ -33,18 +30,6 @@ func TestHealthzHandler(t *testing.T) {
 		rw := httptest.NewRecorder()
 		ctx, _ := gin.CreateTestContext(rw)
 		HealthzHandler(ctx)
-		convey.So(rw.Code, convey.ShouldEqual, http.StatusOK)
-	})
-}
-
-func TestClusterHealthHandler(t *testing.T) {
-	convey.Convey("ClusterHealthHandler", t, func() {
-		gomonkey.ApplyFunc(clusterhealth.CheckClusterHealth, func(w http.ResponseWriter, r *http.Request) {
-			w.WriteHeader(http.StatusOK)
-		})
-		rw := httptest.NewRecorder()
-		ctx, _ := gin.CreateTestContext(rw)
-		ClusterHealthHandler(ctx)
 		convey.So(rw.Code, convey.ShouldEqual, http.StatusOK)
 	})
 }

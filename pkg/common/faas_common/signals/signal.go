@@ -26,10 +26,9 @@ import (
 )
 
 var (
-	shutdownSignals      = []os.Signal{os.Interrupt, syscall.SIGTERM, syscall.SIGKILL}
-	onlyOneSignalHandler = make(chan struct{})
-	shutdownHandler      chan os.Signal
-	stopCh               = make(chan struct{})
+	shutdownSignals = []os.Signal{os.Interrupt, syscall.SIGTERM, syscall.SIGKILL}
+	shutdownHandler chan os.Signal
+	stopCh          = make(chan struct{})
 )
 
 const channelCount = 2

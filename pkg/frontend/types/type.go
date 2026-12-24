@@ -30,7 +30,6 @@ import (
 	"frontend/pkg/common/faas_common/sts/raw"
 	"frontend/pkg/common/faas_common/tls"
 	"frontend/pkg/common/faas_common/types"
-	wisecloudTypes "frontend/pkg/common/faas_common/wisecloudtool/types"
 	sandboxconfig "frontend/pkg/frontend/sandboxrouter/config"
 )
 
@@ -99,7 +98,6 @@ type Config struct {
 	LocalAuth               *localauth.AuthConfig              `json:"localAuth"`
 	MetaEtcd                etcd3.EtcdConfig                   `json:"metaEtcd" valid:"required"`
 	DataSystemEtcd          etcd3.EtcdConfig                   `json:"dataSystemEtcd" valid:"optional"`
-	CAEMetaEtcd             etcd3.EtcdConfig                   `json:"caeMetaEtcd" valid:"optional"`
 	RouterEtcd              etcd3.EtcdConfig                   `json:"routerEtcd" valid:"required"`
 	RedisConfig             RedisConfig                        `json:"redisConfig" valid:"optional"`
 	SandboxRouter           *sandboxconfig.SandboxRouterConfig `json:"sandboxRouter" valid:"optional"`
@@ -129,27 +127,24 @@ type Config struct {
 	AlarmConfig          alarm.Config        `json:"alarmConfig" valid:"optional"`
 	Version              string              `json:"version" valid:"optional"`
 	// FunctionGraph config
-	FunctionNameSeparator   string           `json:"functionNameSeparator" valid:"optional"`
-	AlarmServerAddress      string           `json:"alarmServerAddress" valid:"optional"`
-	InvokeMaxRetryTimes     int              `json:"invokeMaxRetryTimes" valid:"optional"`
-	EtcdLeaseConfig         *EtcdLeaseConfig `json:"etcdLeaseConfig" valid:"optional"`
-	HeartbeatConfig         *HeartbeatConfig `json:"heartbeatConfig" valid:"optional"`
-	E2EMaxDelayTime         int64            `json:"e2eMaxDelayTime" valid:"optional"`
-	RetryConfig             *RetryConfig     `json:"retry" valid:"optional"`
-	ShareKeys               ShareKeys        `json:"shareKeys" valid:"optional"`
-	Affinity                string           `json:"affinity"`
-	RPCClientConcurrentNum  int              `json:"rpcClientConcurrentNum" valid:"optional"`
-	NodeAffinity            string           `json:"nodeAffinity" valid:"optional"`
-	NodeAffinityPolicy      string           `json:"nodeAffinityPolicy" valid:"optional"`
-	AuthConfig              AuthConfig       `json:"authConfig" valid:"optional"`
-	VerifyFilePath          string           `json:"verifyFilePath" valid:"optional"`
-	WiseCloudConfig         WiseCloudConfig  `json:"wiseCloudConfig" valid:"optional"`
-	IamConfig               IamConfig        `json:"iamConfig" valid:"optional"`
-	MetaServiceAddress      string           `json:"metaServiceAddress" valid:"optional"`
-	EnableEvent             bool             `json:"enableEvent" valid:"optional"`
-	WatchedConfigFilePath   string           `json:"watchedConfigFilePath" valid:"optional"`
-	AccessFaaSSchedulerType string           `json:"accessFaaSSchedulerType" valid:"optional"`
-	LeaseBypass             bool             `json:"leaseBypass" valid:"optional"`
+	FunctionNameSeparator  string           `json:"functionNameSeparator" valid:"optional"`
+	AlarmServerAddress     string           `json:"alarmServerAddress" valid:"optional"`
+	InvokeMaxRetryTimes    int              `json:"invokeMaxRetryTimes" valid:"optional"`
+	EtcdLeaseConfig        *EtcdLeaseConfig `json:"etcdLeaseConfig" valid:"optional"`
+	HeartbeatConfig        *HeartbeatConfig `json:"heartbeatConfig" valid:"optional"`
+	E2EMaxDelayTime        int64            `json:"e2eMaxDelayTime" valid:"optional"`
+	RetryConfig            *RetryConfig     `json:"retry" valid:"optional"`
+	ShareKeys              ShareKeys        `json:"shareKeys" valid:"optional"`
+	Affinity               string           `json:"affinity"`
+	RPCClientConcurrentNum int              `json:"rpcClientConcurrentNum" valid:"optional"`
+	NodeAffinity           string           `json:"nodeAffinity" valid:"optional"`
+	NodeAffinityPolicy     string           `json:"nodeAffinityPolicy" valid:"optional"`
+	AuthConfig             AuthConfig       `json:"authConfig" valid:"optional"`
+	VerifyFilePath         string           `json:"verifyFilePath" valid:"optional"`
+	IamConfig              IamConfig        `json:"iamConfig" valid:"optional"`
+	MetaServiceAddress     string           `json:"metaServiceAddress" valid:"optional"`
+	EnableEvent            bool             `json:"enableEvent" valid:"optional"`
+	LeaseBypass            bool             `json:"leaseBypass" valid:"optional"`
 	// Async invocation config
 	AsyncInvocation *AsyncInvocationConfig `json:"asyncInvocation" valid:"optional"`
 }
@@ -158,11 +153,6 @@ type Config struct {
 type IamConfig struct {
 	Addr                string `json:"addr"`
 	EnableFuncTokenAuth bool   `json:"enableFuncTokenAuth" valid:"optional"`
-}
-
-// WiseCloudConfig -
-type WiseCloudConfig struct {
-	ServiceAccountJwt wisecloudTypes.ServiceAccountJwt `json:"serviceAccountJwt" valid:"optional"`
 }
 
 // RetryConfig define retry config

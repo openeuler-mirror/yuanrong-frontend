@@ -17,33 +17,7 @@
 // Package upgradecompatible -
 package upgradecompatible
 
-import (
-	"os"
-	"testing"
-
-	. "github.com/smartystreets/goconvey/convey"
-)
-
-func TestGetAccessFaaSSchedulerType(t *testing.T) {
-	Convey("Given empty accessFaaSSchedulerType", t, func() {
-		Convey("When call GetAccessFaaSSchedulerType", func() {
-			result := GetAccessFaaSSchedulerType()
-			Convey("Then should return default string", func() {
-				So(result, ShouldEqual, DefaultAccessSchedulerType)
-			})
-		})
-	})
-
-	Convey("Given initialized accessFaaSSchedulerType", t, func() {
-		accessFaaSSchedulerType = "test-value"
-		Convey("When call GetAccessFaaSSchedulerType", func() {
-			result := GetAccessFaaSSchedulerType()
-			Convey("Then should return correct value", func() {
-				So(result, ShouldEqual, "test-value")
-			})
-		})
-	})
-}
+import "testing"
 
 func TestIsLiteSchedulerEnabled(t *testing.T) {
 	t.Setenv(LiteSchedulerEnableEnv, "true")
@@ -58,44 +32,4 @@ func TestIsLiteSchedulerEnabled(t *testing.T) {
 	if IsLiteSchedulerEnabled() {
 		t.Fatal("expected an invalid value to preserve the disabled default")
 	}
-}
-
-func TestLoadAccessFaaSSchedulerType(t *testing.T) {
-	Convey("Given valid config file", t, func() {
-		tempFile, err := os.CreateTemp("", "test-config-*.json")
-		So(err, ShouldBeNil)
-		defer os.Remove(tempFile.Name())
-
-		testData := `{"accessFaaSSchedulerType": "test-type"}`
-		err = os.WriteFile(tempFile.Name(), []byte(testData), 0644)
-		So(err, ShouldBeNil)
-
-		Convey("When call loadAccessFaaSSchedulerType", func() {
-			loadAccessFaaSSchedulerType(tempFile.Name(), 0)
-
-			Convey("Then should set correct value", func() {
-				So(GetAccessFaaSSchedulerType(), ShouldEqual, "test-type")
-			})
-		})
-	})
-
-	Convey("Given invalid config file", t, func() {
-		tempFile, err := os.CreateTemp("", "test-config-*.json")
-		So(err, ShouldBeNil)
-		defer os.Remove(tempFile.Name())
-
-		testData := `invalid json`
-		err = os.WriteFile(tempFile.Name(), []byte(testData), 0644)
-		So(err, ShouldBeNil)
-
-		originalValue := GetAccessFaaSSchedulerType()
-
-		Convey("When call loadAccessFaaSSchedulerType", func() {
-			loadAccessFaaSSchedulerType(tempFile.Name(), 0)
-
-			Convey("Then should not change the value", func() {
-				So(GetAccessFaaSSchedulerType(), ShouldEqual, originalValue)
-			})
-		})
-	})
 }

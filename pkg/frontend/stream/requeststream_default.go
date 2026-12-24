@@ -45,12 +45,6 @@ func BuildStreamContext(ctx interface{}, processCtx *types.InvokeProcessContext)
 	processCtx.StreamInfo.RspStream = ginCtx.Writer
 }
 
-// HTTPStreamInvokeHandler is a no-op placeholder; stream forwarding is wired by
-// deployment-specific builds.
-func HTTPStreamInvokeHandler(ctx interface{}, timeout interface{}) error {
-	return nil
-}
-
 // IsHTTPUploadStream reports whether the request content type is upload-stream
 // capable.
 func IsHTTPUploadStream(r interface{}) bool {

@@ -60,12 +60,6 @@ func TestIsInAuthWhitelist(t *testing.T) {
 			expected: false,
 		},
 		{
-			name:     "componentshealth GET - should be in whitelist",
-			path:     "/serverless/v1/componentshealth",
-			method:   "GET",
-			expected: true,
-		},
-		{
 			name:     "capabilities GET - should be in whitelist",
 			path:     "/serverless/v1/capabilities",
 			method:   "GET",

@@ -72,7 +72,6 @@ type EtcdWatcher struct {
 type EtcdInitParam struct {
 	metaEtcdConfig       *EtcdConfig
 	routeEtcdConfig      *EtcdConfig
-	CAEMetaEtcdConfig    *EtcdConfig
 	DataSystemEtcdConfig *EtcdConfig
 	stopCh               <-chan struct{}
 	enableAlarm          bool

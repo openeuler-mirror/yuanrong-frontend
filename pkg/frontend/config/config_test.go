@@ -31,7 +31,6 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"frontend/pkg/common/faas_common/alarm"
-	"frontend/pkg/common/faas_common/constant"
 	"frontend/pkg/common/faas_common/etcd3"
 	"frontend/pkg/common/faas_common/sts"
 	"frontend/pkg/common/faas_common/sts/raw"
@@ -47,18 +46,6 @@ func Test_InitFunctionConfig(t *testing.T) {
 		defer gomonkey.ApplyFunc(json.Unmarshal, func(data []byte, v any) error {
 			return fmt.Errorf("unmarshal error")
 		}).Reset()
-		err := InitFunctionConfig(inputCfg)
-		convey.So(err, convey.ShouldNotBeNil)
-	})
-
-	convey.Convey("init config error 2", t, func() {
-		defer gomonkey.ApplyFunc(govalidator.ValidateStruct, func(s interface{}) (bool, error) {
-			return true, nil
-		}).Reset()
-		cfg := &types.Config{}
-		cfg.BusinessType = constant.BusinessTypeWiseCloud
-		cfg.DataSystemConfig = nil
-		inputCfg, _ := json.Marshal(cfg)
 		err := InitFunctionConfig(inputCfg)
 		convey.So(err, convey.ShouldNotBeNil)
 	})
@@ -331,17 +318,4 @@ func TestSetAlarmEnv(t *testing.T) {
 		EnableAlarm: true,
 	}})
 	assert.Nil(t, err)
-}
-
-func TestInitWatchConfig(t *testing.T) {
-	convey.Convey("Test initWatchConfig", t, func() {
-		convey.Convey("when the file path is not found", func() {
-			config := &types.Config{
-				WatchedConfigFilePath: "/home/config/config.json",
-			}
-			stopChan := make(chan struct{})
-			err := initWatchConfig(config, stopChan)
-			convey.So(err, convey.ShouldBeNil)
-		})
-	})
 }

@@ -18,9 +18,6 @@
 package middleware
 
 import (
-	"fmt"
-	"strings"
-
 	"frontend/pkg/common/faas_common/constant"
 	"frontend/pkg/common/faas_common/localauth"
 	"frontend/pkg/common/faas_common/logger/log"
@@ -28,7 +25,6 @@ import (
 	"frontend/pkg/frontend/config"
 	"frontend/pkg/frontend/responsehandler"
 	"frontend/pkg/frontend/types"
-	"frontend/pkg/frontend/wisecloud"
 )
 
 // RequestAuthCheck  check auth for request
@@ -49,14 +45,6 @@ func authCheck(c *types.InvokeProcessContext) error {
 		return nil
 	}
 	requestSign := c.ReqHeader[constant.HeaderAuthorization]
-	if strings.HasPrefix(requestSign, "HMAC-SHA256 ") {
-		if !wisecloud.AuthDownGradeFunctionCall(c.ReqPath, c.RespHeader, c.ReqBody, config.GetConfig().LocalAuth.AKey,
-			[]byte(config.GetConfig().LocalAuth.SKey)) {
-			log.GetLogger().Errorf("failed to check authorization for downgrade functioncall")
-			return fmt.Errorf("auth check failed")
-		}
-		return nil
-	}
 	timestamp := c.ReqHeader[constant.HeaderAuthTimestamp]
 	err := localauth.AuthCheckLocally(config.GetConfig().LocalAuth.AKey, config.GetConfig().LocalAuth.SKey,
 		requestSign, timestamp, config.GetConfig().LocalAuth.Duration)

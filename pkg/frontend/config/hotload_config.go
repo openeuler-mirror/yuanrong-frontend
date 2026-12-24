@@ -59,7 +59,6 @@ func hotLoadConfig(filename string, opType monitor.OpType) {
 	hotLoadMemoryControlConfig(config)
 	hotLoadMemoryEvaluatorConfig(config)
 	hotLoadEtcdLeaseConfig(config)
-	hotLoadCAEEtcdConfig(config)
 	hotLoadMetaEtcdConfig(config)
 	hotLoadRouterEtcdConfig(config)
 
@@ -125,16 +124,6 @@ func hotLoadEtcdLeaseConfig(newAllConfig *types.Config) {
 		oldConfig.RenewTTL = newConfig.RenewTTL
 		log.GetLogger().Infof("RenewTTL update, new: %d", newConfig.RenewTTL)
 	}
-}
-
-func hotLoadCAEEtcdConfig(newAllConfig *types.Config) {
-	if newAllConfig.CAEMetaEtcd.Servers != nil && len(newAllConfig.CAEMetaEtcd.Servers) > 0 {
-		newConfig := newAllConfig.CAEMetaEtcd
-		oldConfig := GetConfig().CAEMetaEtcd
-		oldConfig.Servers = newConfig.Servers
-		log.GetLogger().Infof("etcd serverList update, new: %v", newConfig.Servers)
-	}
-	return
 }
 
 func hotLoadMetaEtcdConfig(newAllConfig *types.Config) {

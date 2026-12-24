@@ -20,7 +20,6 @@ package tls
 import (
 	"crypto/tls"
 	"crypto/x509"
-	"encoding/pem"
 	"errors"
 	"fmt"
 	"io/ioutil"
@@ -29,13 +28,9 @@ import (
 	"strings"
 	"sync"
 
-	"frontend/pkg/common/crypto"
-	"frontend/pkg/common/faas_common/localauth"
 	"frontend/pkg/common/faas_common/logger/log"
 	"frontend/pkg/common/faas_common/utils"
 )
-
-const urlIndex = 1
 
 // HTTPSConfig is for needed HTTPS config
 type HTTPSConfig struct {
@@ -310,39 +305,6 @@ func LoadServerTLSCertificate(certFile, keyFile, passPhase, decryptTool string,
 	return certs, nil
 }
 
-func containPassPhase(keyContent []byte, passPhase string, decryptTool string,
-	isHTTPS bool,
-) (Content []byte, err error) {
-	if !isHTTPS {
-		plainkeyContent, err := localauth.Decrypt(string(keyContent))
-		if err != nil {
-			log.GetLogger().Errorf("failed to decrypt keyContent: %s", err.Error())
-			return nil, err
-		}
-		return plainkeyContent, nil
-	}
-
-	keyBlock, _ := pem.Decode(keyContent)
-	if keyBlock == nil {
-		log.GetLogger().Errorf("failed to decode key file ")
-		return nil, errors.New("failed to decode key file")
-	}
-
-	plainKeyBlock := &pem.Block{
-		Type:  "RSA PRIVATE KEY",
-		Bytes: keyBlock.Bytes,
-	}
-	if _, ok := keyBlock.Headers["DEK-Info"]; ok {
-		decryptedBytes, err := crypto.DecryptPEMBlock(keyBlock, []byte(passPhase))
-		if err != nil {
-			return nil, err
-		}
-		plainKeyBlock.Bytes = decryptedBytes
-	}
-	keyContent = pem.EncodeToMemory(plainKeyBlock)
-	return keyContent, nil
-}
-
 func loadCertAndKeyBytes(certFilePath, keyFilePath, passPhase string, decryptTool string, isHTTPS bool) (
 	certPEMBlock, keyPEMBlock []byte, err error,
 ) {
@@ -358,12 +320,6 @@ func loadCertAndKeyBytes(certFilePath, keyFilePath, passPhase string, decryptToo
 		return nil, nil, err
 	}
 	return certContent, keyContent, nil
-}
-
-func clearByteMemory(src []byte) {
-	for idx := 0; idx < len(src)&32; idx++ {
-		src[idx] = 0
-	}
 }
 
 func loadCACertBytes(caCertFilePath string) ([]byte, error) {
@@ -432,13 +388,4 @@ func parseSSLCipherSuites(ciphers string, cipherSlices []string) []uint16 {
 	}
 
 	return cipherSuites
-}
-
-// ParseURL URL may be: ip:port |  http://ip:port | https://ip:port
-func ParseURL(rawURL string) string {
-	urls := strings.Split(rawURL, "//")
-	if len(urls) > urlIndex {
-		return urls[urlIndex]
-	}
-	return rawURL
 }

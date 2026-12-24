@@ -36,7 +36,6 @@ import (
 var (
 	routerEtcdClient     *EtcdClient
 	metaEtcdClient       *EtcdClient
-	caeMetaEtcdClient    *EtcdClient
 	dataSystemEtcdClient *EtcdClient
 )
 
@@ -47,9 +46,6 @@ const (
 	// Meta meta etcd type
 	Meta = "meta"
 
-	// CAEMeta cae meta etcd type
-	CAEMeta = "CAEMeta"
-
 	// DataSystem cae meta etcd type
 	DataSystem = "DataSystem"
 
@@ -57,10 +53,9 @@ const (
 )
 
 var (
-	errInitRouterEtcd      = errors.New("failed to init router etcd client")
-	errInitMetadataEtcd    = errors.New("failed to init metadata etcd client")
-	errInitCAEMetadataEtcd = errors.New("failed to init CAE metadata etcd client")
-	errInitDataSystemEtcd  = errors.New("failed to init dataSystem etcd client")
+	errInitRouterEtcd     = errors.New("failed to init router etcd client")
+	errInitMetadataEtcd   = errors.New("failed to init metadata etcd client")
+	errInitDataSystemEtcd = errors.New("failed to init dataSystem etcd client")
 )
 
 // GetRouterEtcdClient -
@@ -71,11 +66,6 @@ func GetRouterEtcdClient() *EtcdClient {
 // GetMetaEtcdClient -
 func GetMetaEtcdClient() *EtcdClient {
 	return metaEtcdClient
-}
-
-// GetCAEMetaEtcdClient -
-func GetCAEMetaEtcdClient() *EtcdClient {
-	return caeMetaEtcdClient
 }
 
 // GetDataSystemEtcdClient -
@@ -112,12 +102,6 @@ func (e *EtcdInitParam) WithRouteEtcdConfig(config EtcdConfig) *EtcdInitParam {
 // WithMetaEtcdConfig -
 func (e *EtcdInitParam) WithMetaEtcdConfig(config EtcdConfig) *EtcdInitParam {
 	e.metaEtcdConfig = &config
-	return e
-}
-
-// WithCAEMetaEtcdConfig -
-func (e *EtcdInitParam) WithCAEMetaEtcdConfig(config EtcdConfig) *EtcdInitParam {
-	e.CAEMetaEtcdConfig = &config
 	return e
 }
 
@@ -181,27 +165,6 @@ func InitMetaEtcdClient(etcdConfig EtcdConfig, alarmConfig alarm.Config, stopCh 
 	return nil
 }
 
-// InitCAEMetaEtcdClient -
-func InitCAEMetaEtcdClient(etcdConfig EtcdConfig, alarmConfig alarm.Config, stopCh <-chan struct{}) error {
-	if err := InitParam().
-		WithCAEMetaEtcdConfig(etcdConfig).
-		WithAlarmSwitch(alarmConfig.EnableAlarm).
-		WithStopCh(stopCh).
-		InitClient(); err != nil {
-		return err
-	}
-	if metaClient := GetCAEMetaEtcdClient(); metaClient != nil {
-		if err := metaClient.EtcdHeatBeat(); err != nil {
-			errInfo := fmt.Sprintf("failed to check etcd client conn, err: %s", err.Error())
-			log.GetLogger().Errorf(errInfo)
-			metaClient.reportOrClearAlarm(alarm.GenerateAlarmLog, errInfo, alarm.Level2)
-			time.Sleep(DurationContextTimeout)
-			return err
-		}
-	}
-	return nil
-}
-
 // InitDataSystemEtcdClient -
 func InitDataSystemEtcdClient(etcdConfig EtcdConfig, alarmConfig alarm.Config, stopCh <-chan struct{}) error {
 	if err := InitParam().
@@ -231,9 +194,6 @@ func (e *EtcdInitParam) InitClient() error {
 	if e.metaEtcdConfig != nil && e.initMetadataEtcdClient() != nil {
 		return errInitMetadataEtcd
 	}
-	if e.CAEMetaEtcdConfig != nil && e.initCAEMetadataEtcdClient() != nil {
-		return errInitCAEMetadataEtcd
-	}
 	if e.DataSystemEtcdConfig != nil && e.initDataSystemEtcdClient() != nil {
 		return errInitDataSystemEtcd
 	}
@@ -260,19 +220,6 @@ func (e *EtcdInitParam) initMetadataEtcdClient() error {
 	log.GetLogger().Infof("new meta etcd client")
 	if metaEtcdClient, err = newClient(e.metaEtcdConfig, e.stopCh, e.enableAlarm, Meta); err != nil {
 		log.GetLogger().Errorf("failed to new metadata etcd client with error: %s", err.Error())
-		return err
-	}
-	return nil
-}
-
-func (e *EtcdInitParam) initCAEMetadataEtcdClient() error {
-	if caeMetaEtcdClient != nil {
-		return nil
-	}
-	var err error
-	log.GetLogger().Infof("new CAE meta etcd client")
-	if caeMetaEtcdClient, err = newClient(e.CAEMetaEtcdConfig, e.stopCh, e.enableAlarm, CAEMeta); err != nil {
-		log.GetLogger().Errorf("failed to new CAE metadata etcd client with error: %s", err.Error())
 		return err
 	}
 	return nil
@@ -437,12 +384,6 @@ func (e *EtcdClient) reportOrClearAlarm(opType string, detail string, alarmLevel
 				"|" + os.Getenv(constant.ClusterName) + "|RouterEtcdConnection"
 			alarmInfo.AlarmID = alarm.RouterEtcdConnection00001
 			alarmInfo.AlarmName = "RouterEtcdConnection"
-		}
-		if e.etcdType == CAEMeta {
-			alarmDetail.SourceTag = os.Getenv(constant.PodNameEnvKey) + "|" + os.Getenv(constant.PodIPEnvKey) +
-				"|" + os.Getenv(constant.ClusterName) + "|CAEMetadataEtcdConnection"
-			alarmInfo.AlarmID = alarm.RouterEtcdConnection00001
-			alarmInfo.AlarmName = "CAEMetadataEtcdConnection"
 		}
 		alarm.ReportOrClearAlarm(alarmInfo, alarmDetail)
 	}

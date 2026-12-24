@@ -42,7 +42,6 @@ import (
 	"frontend/pkg/frontend/common"
 	"frontend/pkg/frontend/common/httpconstant"
 	"frontend/pkg/frontend/config"
-	"frontend/pkg/frontend/functiontask"
 	"frontend/pkg/frontend/middleware"
 	"frontend/pkg/frontend/selfregister"
 )
@@ -168,10 +167,6 @@ func GracefulShutdown(httpServer *http.Server) {
 }
 
 // getReadBufferSize get the default read buffer size for server and client
-func getReadBufferSize() int {
-	return httpconstant.DefaultGraphReadBufferSize
-}
-
 func allowQuerySemicolons(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.Contains(r.URL.RawQuery, ";") {
@@ -188,6 +183,5 @@ func allowQuerySemicolons(h http.Handler) http.Handler {
 }
 
 func printInputLog() {
-	busProxyNum := functiontask.GetBusProxies().GetNum()
-	log.GetLogger().Infof("%s is alive. The number of busProxy is %d", logFileName, busProxyNum)
+	log.GetLogger().Infof("%s is alive", logFileName)
 }

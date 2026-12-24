@@ -40,8 +40,6 @@ const (
 	// ConfigKey environment variable key of alarm config
 	ConfigKey = "ALARM_CONFIG"
 
-	cacheLimit = 10 * 1 << 20 // 10 mb
-
 	// Level3 -
 	Level3 = "critical"
 	// Level2 -

@@ -84,9 +84,6 @@ const (
 	// RuntimeFuncDirName -
 	RuntimeFuncDirName = "func"
 
-	// FunctionTaskAppID -
-	FunctionTaskAppID = "function-task"
-
 	// TenantID config from function task
 	TenantID = "0"
 
@@ -255,10 +252,7 @@ const (
 	DefaultRuntimeGID   = 1003
 )
 
-const (
-	// WorkerManagerApplier mark the instance is created by minInstance
-	WorkerManagerApplier = "worker-manager"
-)
+const ()
 
 const (
 	DialBaseDelay       = 300 * time.Millisecond

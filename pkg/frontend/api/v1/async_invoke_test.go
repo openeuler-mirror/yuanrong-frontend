@@ -17,6 +17,7 @@
 package v1
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -74,16 +75,6 @@ func TestAsyncInvokeHandler_Returns202(t *testing.T) {
 		convey.So(err, convey.ShouldBeNil)
 		convey.So(resp["requestId"], convey.ShouldNotBeEmpty)
 
-		// Wait for background goroutine to complete
-		time.Sleep(200 * time.Millisecond)
-
-		// Verify result was stored
-		result, ok := asyncinvocation.GetAsyncResultStore().Load(resp["requestId"])
-		convey.So(ok, convey.ShouldBeFalse)
-		convey.So(result, convey.ShouldBeNil)
-
-		// Cleanup
-		asyncinvocation.GetAsyncResultStore().Delete(resp["requestId"])
 	})
 }
 
@@ -127,13 +118,13 @@ func TestGetAsyncResultHandler_NotFound(t *testing.T) {
 func TestGetAsyncResultHandler_Pending(t *testing.T) {
 	convey.Convey("GetAsyncResultHandler should return pending status", t, func() {
 		gin.SetMode(gin.TestMode)
-		store := asyncinvocation.GetAsyncResultStore()
-		store.Store("pending-req", &asyncinvocation.AsyncResult{
+		store := asyncinvocation.GetStorage()
+		store.Store(context.Background(), "pending-req", &asyncinvocation.AsyncResult{
 			RequestID: "pending-req",
 			Status:    asyncinvocation.StatusPending,
 			CreatedAt: time.Now(),
 		})
-		defer store.Delete("pending-req")
+		defer store.Delete(context.Background(), "pending-req")
 
 		rw := httptest.NewRecorder()
 		ctx, _ := gin.CreateTestContext(rw)
@@ -142,26 +133,26 @@ func TestGetAsyncResultHandler_Pending(t *testing.T) {
 
 		GetAsyncResultHandler(ctx)
 
-		convey.So(rw.Code, convey.ShouldEqual, http.StatusNotFound)
+		convey.So(rw.Code, convey.ShouldEqual, http.StatusOK)
 
 		var resp map[string]string
 		err := json.Unmarshal(rw.Body.Bytes(), &resp)
 		convey.So(err, convey.ShouldBeNil)
-		convey.So(resp["requestId"], convey.ShouldEqual, "")
-		convey.So(resp["status"], convey.ShouldEqual, "")
+		convey.So(resp["requestId"], convey.ShouldEqual, "pending-req")
+		convey.So(resp["status"], convey.ShouldEqual, "pending")
 	})
 }
 
 func TestGetAsyncResultHandler_Running(t *testing.T) {
 	convey.Convey("GetAsyncResultHandler should return running status", t, func() {
 		gin.SetMode(gin.TestMode)
-		store := asyncinvocation.GetAsyncResultStore()
-		store.Store("running-req", &asyncinvocation.AsyncResult{
+		store := asyncinvocation.GetStorage()
+		store.Store(context.Background(), "running-req", &asyncinvocation.AsyncResult{
 			RequestID: "running-req",
 			Status:    asyncinvocation.StatusRunning,
 			CreatedAt: time.Now(),
 		})
-		defer store.Delete("running-req")
+		defer store.Delete(context.Background(), "running-req")
 
 		rw := httptest.NewRecorder()
 		ctx, _ := gin.CreateTestContext(rw)
@@ -170,21 +161,21 @@ func TestGetAsyncResultHandler_Running(t *testing.T) {
 
 		GetAsyncResultHandler(ctx)
 
-		convey.So(rw.Code, convey.ShouldEqual, http.StatusNotFound)
+		convey.So(rw.Code, convey.ShouldEqual, http.StatusOK)
 
 		var resp map[string]string
 		err := json.Unmarshal(rw.Body.Bytes(), &resp)
 		convey.So(err, convey.ShouldBeNil)
-		convey.So(resp["status"], convey.ShouldEqual, "")
+		convey.So(resp["status"], convey.ShouldEqual, "running")
 	})
 }
 
 func TestGetAsyncResultHandler_Completed(t *testing.T) {
 	convey.Convey("GetAsyncResultHandler should return full result when completed", t, func() {
 		gin.SetMode(gin.TestMode)
-		store := asyncinvocation.GetAsyncResultStore()
+		store := asyncinvocation.GetStorage()
 		now := time.Now()
-		store.Store("completed-req", &asyncinvocation.AsyncResult{
+		store.Store(context.Background(), "completed-req", &asyncinvocation.AsyncResult{
 			RequestID:   "completed-req",
 			Status:      asyncinvocation.StatusCompleted,
 			StatusCode:  200,
@@ -193,7 +184,7 @@ func TestGetAsyncResultHandler_Completed(t *testing.T) {
 			CreatedAt:   now,
 			CompletedAt: &now,
 		})
-		defer store.Delete("completed-req")
+		defer store.Delete(context.Background(), "completed-req")
 
 		rw := httptest.NewRecorder()
 		ctx, _ := gin.CreateTestContext(rw)
@@ -202,23 +193,23 @@ func TestGetAsyncResultHandler_Completed(t *testing.T) {
 
 		GetAsyncResultHandler(ctx)
 
-		convey.So(rw.Code, convey.ShouldEqual, http.StatusNotFound)
+		convey.So(rw.Code, convey.ShouldEqual, http.StatusOK)
 
 		var resp asyncinvocation.AsyncResult
 		err := json.Unmarshal(rw.Body.Bytes(), &resp)
 		convey.So(err, convey.ShouldBeNil)
-		convey.So(resp.RequestID, convey.ShouldEqual, "")
-		convey.So(resp.Status, convey.ShouldEqual, "")
-		convey.So(resp.StatusCode, convey.ShouldEqual, 0)
+		convey.So(resp.RequestID, convey.ShouldEqual, "completed-req")
+		convey.So(resp.Status, convey.ShouldEqual, "completed")
+		convey.So(resp.StatusCode, convey.ShouldEqual, 200)
 	})
 }
 
 func TestGetAsyncResultHandler_Failed(t *testing.T) {
 	convey.Convey("GetAsyncResultHandler should return full result when failed", t, func() {
 		gin.SetMode(gin.TestMode)
-		store := asyncinvocation.GetAsyncResultStore()
+		store := asyncinvocation.GetStorage()
 		now := time.Now()
-		store.Store("failed-req", &asyncinvocation.AsyncResult{
+		store.Store(context.Background(), "failed-req", &asyncinvocation.AsyncResult{
 			RequestID:   "failed-req",
 			Status:      asyncinvocation.StatusFailed,
 			StatusCode:  500,
@@ -226,7 +217,7 @@ func TestGetAsyncResultHandler_Failed(t *testing.T) {
 			CreatedAt:   now,
 			CompletedAt: &now,
 		})
-		defer store.Delete("failed-req")
+		defer store.Delete(context.Background(), "failed-req")
 
 		rw := httptest.NewRecorder()
 		ctx, _ := gin.CreateTestContext(rw)
@@ -235,12 +226,12 @@ func TestGetAsyncResultHandler_Failed(t *testing.T) {
 
 		GetAsyncResultHandler(ctx)
 
-		convey.So(rw.Code, convey.ShouldEqual, http.StatusNotFound)
+		convey.So(rw.Code, convey.ShouldEqual, http.StatusOK)
 
 		var resp asyncinvocation.AsyncResult
 		err := json.Unmarshal(rw.Body.Bytes(), &resp)
 		convey.So(err, convey.ShouldBeNil)
-		convey.So(resp.Status, convey.ShouldEqual, "")
-		convey.So(resp.Error, convey.ShouldEqual, "async result not found")
+		convey.So(resp.Status, convey.ShouldEqual, "failed")
+		convey.So(resp.Error, convey.ShouldEqual, "invocation error")
 	})
 }

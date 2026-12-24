@@ -295,23 +295,6 @@ func (e masterQueryError) Error() string {
 	return fmt.Sprintf("master returned error status %d: %s", e.statusCode, e.body)
 }
 
-func writeMasterQueryError(w http.ResponseWriter, err error, fallbackStatus int) {
-	var masterErr masterQueryError
-	if errors.As(err, &masterErr) {
-		body := strings.TrimSpace(masterErr.body)
-		if body == "" {
-			body = http.StatusText(masterErr.statusCode)
-		}
-		http.Error(w, body, masterErr.statusCode)
-		return
-	}
-	http.Error(w, err.Error(), fallbackStatus)
-}
-
-// queryMaster is a generic function to query the master
-// apiPath: API path, e.g. "/api/v1/containers" or "/api/v1/container/node"
-// queryParams: Query parameter map, e.g. map[string]string{"container": "xxx"}
-// result: Pointer to the structure to receive the response
 func queryMaster(apiPath string, queryParams map[string]string, result interface{}) error {
 	// Get master address
 	masterAddr := util.NewClient().GetActiveMasterAddr()

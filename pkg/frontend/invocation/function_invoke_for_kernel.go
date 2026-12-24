@@ -45,8 +45,6 @@ import (
 	"frontend/pkg/frontend/responsehandler"
 	"frontend/pkg/frontend/schedulerproxy"
 	"frontend/pkg/frontend/types"
-	"frontend/pkg/frontend/upgradecompatible"
-	"frontend/pkg/frontend/wisecloud"
 )
 
 var (
@@ -121,8 +119,6 @@ type kernelRequestHandler struct {
 
 	unexpectedInstances []string
 
-	legacyCurrentSchedulerInfo *commontype.InstanceInfo
-
 	ringName string
 	grayNum  uint32
 	session  *commontype.InstanceSessionConfig
@@ -190,46 +186,6 @@ func (k *kernelRequestHandler) getProxyManager() *schedulerproxy.ProxyManager {
 	}
 }
 
-func (k *kernelRequestHandler) legacyMakeReq(logger api.FormatLogger) (*util.InvokeRequest, error) {
-	k.legacyCurrentSchedulerInfo = nil
-	if !k.downgrade {
-		option := &commontype.AcquireOption{
-			EnableSessionCtx: k.funcSpec.ExtendedMetaData.EnableSessionCtx,
-			SessionCtxID:     k.ctx.SessionCtxID,
-			InstanceSession:  k.session,
-		}
-		schedulerNodeInfo, err := k.getProxyManager().GetByAcquireOption(k.funcKey, option, logger)
-		if err != nil {
-			logger.Warnf("failed to get scheduler, err: %s", err.Error())
-		} else if schedulerNodeInfo != nil {
-			k.legacyCurrentSchedulerInfo = schedulerNodeInfo.InstanceInfo
-		}
-	}
-	var err error
-	var instanceId string
-	if k.downgrade || k.needDownGrade(k.legacyCurrentSchedulerInfo) {
-		k.downgrade = true
-		instanceId, err = k.chooseInstance(logger)
-		if err != nil {
-			return nil, err
-		}
-	}
-	req, err := convert(k.ctx, k.funcSpec, instanceId, false, nil, k.legacyCurrentSchedulerInfo)
-	if err != nil {
-		logger.Errorf("failed to convert request, err: %s", err.Error())
-		return nil, err
-	}
-	return req, nil
-}
-
-func (k *kernelRequestHandler) makeReqCompatible(logger api.FormatLogger) (*util.InvokeRequest, error) {
-	if k.accessFaaSSchedulerWithLibRuntime() {
-		// legacy
-		return k.legacyMakeReq(logger)
-	}
-	return k.makeReq(logger)
-}
-
 func (k *kernelRequestHandler) makeReq(logger api.FormatLogger) (*util.InvokeRequest, error) {
 	var instanceId string
 	var forceInvoke bool
@@ -278,28 +234,9 @@ func (k *kernelRequestHandler) chooseInstance(logger api.FormatLogger) (string, 
 		k.funcKey, k.resSpecKeyStr, k.unexpectedInstances, logger)
 
 	if instance == nil {
-		pendingRequest := &wisecloud.PendingRequest{
-			CreatedTime:     time.Now(),
-			ScheduleTimeout: time.Duration(k.ctx.AcquireTimeout) * time.Second,
-			ResultChan:      make(chan *wisecloud.PendingResponse, 1),
-		}
-		wisecloud.GetQueueManager().AddPendingRequest(k.funcKey, k.resSpecKey, pendingRequest)
-		pendingResponse := <-pendingRequest.ResultChan
-		if pendingResponse.Error != nil {
-			return "", pendingResponse.Error
-		}
-		if pendingResponse.Instance == nil {
-			return "", fmt.Errorf("no available instance, no available scheduler")
-		}
-		instance = pendingResponse.Instance
+		return "", fmt.Errorf("no available instance, no available scheduler")
 	}
 	return instance.InstanceID, nil
-}
-
-func (k *kernelRequestHandler) accessFaaSSchedulerWithLibRuntime() bool {
-	accessType := upgradecompatible.GetAccessFaaSSchedulerType()
-	k.logger.Debugf("access scheduler type: %s", accessType)
-	return accessType == upgradecompatible.AccessSchedulerByLibruntime
 }
 
 func getRingName(ctx *types.InvokeProcessContext, session *commontype.InstanceSessionConfig) (string, uint32) {
@@ -358,21 +295,14 @@ func (k *kernelRequestHandler) invoke() error {
 		}
 		logger := k.logger.With(zap.Any("requestId", k.ctx.RequestID), zap.Any("timeLeft", k.ctx.InvokeTimeout),
 			zap.Any("count", count), zap.Any("ringName", k.ringName), zap.Any("grayNum", k.grayNum))
-		req, err := k.makeReqCompatible(logger)
+		req, err := k.makeReq(logger)
 		if err != nil {
 			logger.Errorf("make req failed: %s", err.Error())
 			httputil.HandleInvokeError(k.ctx, err)
 			return err
 		}
 
-		if k.downgrade {
-			wisecloud.GetMetricsManager().InvokeStart(k.funcKey, k.resSpecKeyStr, req.InstanceID)
-		}
-
 		snError := invokeFunctionWithDirectProxy(k.ctx, *req, logger)
-		if k.downgrade {
-			wisecloud.GetMetricsManager().InvokeEnd(k.funcKey, k.resSpecKeyStr, req.InstanceID)
-		}
 		if k.instanceAllocationInfo != nil {
 			if snError != nil && instanceIsAbnormal(snError.Code()) {
 				k.getRingInstanceManager().ReleaseInstanceAllocation(k.instanceAllocationInfo, true,
@@ -414,10 +344,7 @@ func (k *kernelRequestHandler) handleInvokeError(snError snerror.SNError, instan
 			directErr.Code(), directErr.retryReason, directErr.Error())
 		return false, directErr
 	}
-	if snError.Code() == constant.AcquireLeaseTrafficLimitErrorCode && k.legacyCurrentSchedulerInfo != nil {
-		k.ctx.TrafficLimited = true
-		return true, nil
-	} else if snError.Code() == statuscode.FrontendStatusInternalError { // 这个分支不太理解，后续考虑优化
+	if snError.Code() == statuscode.FrontendStatusInternalError { // 这个分支不太理解，后续考虑优化
 		logger.Errorf("failed to invoke name by client, err: %s", snError.Error())
 		responsehandler.SetErrorInContext(k.ctx, statuscode.FrontendStatusInternalError, snError.Error())
 		return false, snError
@@ -436,13 +363,6 @@ func (k *kernelRequestHandler) handleInvokeError(snError snerror.SNError, instan
 		httputil.HandleInvokeError(k.ctx, snError)
 		return false, snError
 	}
-}
-
-func (k *kernelRequestHandler) needDownGrade(schedulerInfo *commontype.InstanceInfo) bool {
-	if schedulerInfo == nil || k.getProxyManager().IsEmpty() {
-		return true
-	}
-	return false
 }
 
 func needRetryCode(code int) bool {
