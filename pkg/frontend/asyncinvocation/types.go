@@ -19,11 +19,16 @@ package asyncinvocation
 
 import "time"
 
+// Async invocation status values.
 const (
-	StatusPending   = "pending"
-	StatusRunning   = "running"
+	// StatusPending indicates the async invocation is queued or pending.
+	StatusPending = "pending"
+	// StatusRunning indicates the async invocation is running.
+	StatusRunning = "running"
+	// StatusCompleted indicates the async invocation completed successfully.
 	StatusCompleted = "completed"
-	StatusFailed    = "failed"
+	// StatusFailed indicates the async invocation failed.
+	StatusFailed = "failed"
 )
 
 // AsyncResult represents the result of an asynchronous invocation.

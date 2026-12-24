@@ -21,9 +21,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	log "frontend/pkg/common/faas_common/logger/log"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
+
+	log "frontend/pkg/common/faas_common/logger/log"
 )
 
 var (
@@ -176,5 +177,3 @@ func FormatStatusForMetrics(statusCode int, hasError bool) string {
 		return StatusRunning
 	}
 }
-
-// strconv for metrics - helper to avoid allocations.

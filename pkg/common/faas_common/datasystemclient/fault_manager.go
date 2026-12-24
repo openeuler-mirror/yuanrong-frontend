@@ -29,11 +29,6 @@ import (
 const (
 	// 节点已准备好对外服务
 	dataSystemStatusReady = "ready"
-	// 节点启动
-	// 节点重启
-	// 节点对账恢复中
-	// etcd故障期间重启的状态
-	// 节点退出（主动缩容）
 )
 
 const (

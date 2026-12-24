@@ -1321,14 +1321,14 @@ func createSandbox(
 		instanceID := req.Namespace + "-" + req.Name
 		if !req.nameGenerated && sandboxInstanceExists(instanceID) {
 			return sandboxCreateResult{
-				instanceID: instanceID,
-				status:     sandboxCreateStatusFailed,
-			}, &sandboxAlreadyExistsError{
-				requestID:  requestID,
-				namespace:  req.Namespace,
-				name:       req.Name,
-				instanceID: instanceID,
-			}
+					instanceID: instanceID,
+					status:     sandboxCreateStatusFailed,
+				}, &sandboxAlreadyExistsError{
+					requestID:  requestID,
+					namespace:  req.Namespace,
+					name:       req.Name,
+					instanceID: instanceID,
+				}
 		}
 		identityKey := sandboxCreateSingleflightKey(req)
 		identityResult, identityErr, leaderRequestID, shared := createSingleflight.do(
@@ -1338,14 +1338,14 @@ func createSandbox(
 				)
 				if isSandboxInstanceDuplicated(callErr) {
 					return sandboxCreateResult{
-						instanceID: instanceID,
-						status:     sandboxCreateStatusFailed,
-					}, &sandboxAlreadyExistsError{
-						requestID:  requestID,
-						namespace:  req.Namespace,
-						name:       req.Name,
-						instanceID: instanceID,
-					}
+							instanceID: instanceID,
+							status:     sandboxCreateStatusFailed,
+						}, &sandboxAlreadyExistsError{
+							requestID:  requestID,
+							namespace:  req.Namespace,
+							name:       req.Name,
+							instanceID: instanceID,
+						}
 				}
 				return finishSandboxCreate(sandboxCreateContext{
 					req:        req,

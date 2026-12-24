@@ -200,7 +200,7 @@ func TestGetAsyncResultHandler_Completed(t *testing.T) {
 		convey.So(err, convey.ShouldBeNil)
 		convey.So(resp.RequestID, convey.ShouldEqual, "completed-req")
 		convey.So(resp.Status, convey.ShouldEqual, "completed")
-		convey.So(resp.StatusCode, convey.ShouldEqual, 200)
+		convey.So(resp.StatusCode, convey.ShouldEqual, http.StatusOK)
 	})
 }
 
