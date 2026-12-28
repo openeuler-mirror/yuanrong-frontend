@@ -3707,3 +3707,39 @@ func TestCreateV1HandlerRejectsInvalidNetworkPolicy(t *testing.T) {
 		})
 	}
 }
+
+func TestCreateV1HandlerInjectsConchSandboxType(t *testing.T) {
+	recorder, captured, called := invokeCreateV1ForNetworkPolicyTest(
+		t,
+		`{"name":"conch-demo","rootfs":{"runtime":"conch","imageurl":"localhost/conch/python:latest"}}`,
+	)
+
+	require.Equal(t, http.StatusOK, recorder.Code)
+	require.True(t, called)
+	require.NotNil(t, captured)
+	require.Equal(t, "conch", captured.GetCreateOptions()["sandbox_type"])
+}
+
+func TestCreateV1HandlerRejectsConchWithoutTemplate(t *testing.T) {
+	recorder, captured, called := invokeCreateV1ForNetworkPolicyTest(
+		t,
+		`{"name":"conch-demo","rootfs":{"runtime":"conch"}}`,
+	)
+
+	require.Equal(t, http.StatusBadRequest, recorder.Code)
+	require.False(t, called)
+	require.Nil(t, captured)
+}
+
+func TestCreateV1HandlerKeepsRunscWithoutSandboxType(t *testing.T) {
+	recorder, captured, called := invokeCreateV1ForNetworkPolicyTest(
+		t,
+		`{"name":"runsc-demo","image":"busybox:latest"}`,
+	)
+
+	require.Equal(t, http.StatusOK, recorder.Code)
+	require.True(t, called)
+	require.NotNil(t, captured)
+	_, hasSandboxType := captured.GetCreateOptions()["sandbox_type"]
+	require.False(t, hasSandboxType)
+}

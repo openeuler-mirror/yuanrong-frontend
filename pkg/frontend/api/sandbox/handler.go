@@ -84,6 +84,7 @@ const (
 	sandboxInstanceType             = "reserved"
 	sandboxDelegateDirectory        = "/tmp"
 	sandboxConcurrency              = "1"
+	sandboxTypeConch                = "conch"
 	sandboxModuleName               = "yr.sandbox.sandbox"
 	sandboxClassName                = "SandboxInstance"
 	sandboxTemporarySchedulerNote   = "-temporary"
@@ -1933,6 +1934,12 @@ func fillSandboxCustomExtensions(
 	}
 	if rootfs != "" {
 		invokeOpts.CustomExtensions["rootfs"] = rootfs
+		if isConchRootfs(rootfs) {
+			// rootfs.runtime=conch selects the conch microVM backend: mirror it as
+			// sandbox_type so the agent-side executor routing (function_agent
+			// utils.cpp) dispatches the create to ConchExecutor.
+			invokeOpts.CreateOpt["sandbox_type"] = sandboxTypeConch
+		}
 	}
 	if req.InheritEntrypoint {
 		invokeOpts.CustomExtensions["inherit_entrypoint"] = "true"
@@ -2299,12 +2306,27 @@ func buildRootfsOption(spec RootfsSpec, fallbackImage string) (string, error) {
 	if err := validateRootfsSpec(&spec, image); err != nil {
 		return "", err
 	}
+	if spec.Runtime == sandboxTypeConch && image == "" {
+		return "", fmt.Errorf("conch rootfs requires imageurl (conch template name)")
+	}
 
 	data, err := json.Marshal(spec)
 	if err != nil {
 		return "", err
 	}
 	return string(data), nil
+}
+
+// isConchRootfs reports whether the serialized sandbox rootfs option selects the
+// conch isolation runtime. The rootfs JSON is produced by buildRootfsOption.
+func isConchRootfs(rootfs string) bool {
+	var spec struct {
+		Runtime string `json:"runtime"`
+	}
+	if err := json.Unmarshal([]byte(rootfs), &spec); err != nil {
+		return false
+	}
+	return spec.Runtime == sandboxTypeConch
 }
 
 // InvokeV1Handler handles POST /api/sandbox/v1/sandboxes/{sandboxID}/invoke.
