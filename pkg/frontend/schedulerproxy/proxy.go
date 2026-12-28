@@ -203,24 +203,6 @@ func (im *ProxyManager) getSchedulerByHashKey(hashKey string, logger api.FormatL
 	return faaSScheduler, nil
 }
 
-func (im *ProxyManager) getFromExclusivityScheduler(funcKey string) string {
-	elements := strings.Split(funcKey, constant.KeySeparator)
-	if len(elements) != funcKeyElementsLen {
-		return ""
-	}
-	var ok bool
-	tenantID := elements[0]
-	next, ok := im.exclusivitySchedulers.Load(tenantID)
-	if ok && next != nil {
-		instanceName, ok := next.(string)
-		if ok {
-			return instanceName
-		}
-		return ""
-	}
-	return ""
-}
-
 func (im *ProxyManager) instanceNameToSchedulerNodeInfo(instanceName string) *SchedulerNodeInfo {
 	if strings.TrimSpace(instanceName) == "" {
 		return nil

@@ -37,7 +37,6 @@ import (
 	"frontend/pkg/common/faas_common/constant"
 	"frontend/pkg/common/faas_common/grpc/pb/common"
 	"frontend/pkg/common/faas_common/grpc/pb/core"
-	"frontend/pkg/common/faas_common/grpc/pb/function"
 	"frontend/pkg/common/faas_common/localauth"
 	"frontend/pkg/common/faas_common/logger/log"
 	"frontend/pkg/common/faas_common/monitor"
@@ -59,7 +58,6 @@ import (
 	"frontend/pkg/frontend/stream"
 	"frontend/pkg/frontend/tenanttrafficlimit"
 	"frontend/pkg/frontend/types"
-	"frontend/pkg/frontend/upgradecompatible"
 )
 
 func constructFakeInvokeRequest(funcName, reqBody string, rw http.ResponseWriter) *gin.Context {
@@ -249,21 +247,6 @@ func (c *fakeFailedClient) InvokeByName(request util.InvokeRequest) ([]byte, err
 	return res, errors.New("runtime initialization timed out after 3s")
 }
 
-func (c *fakeFailedClient) CreateInstance(req *function.CreateRequest) (*function.CreateResponse, error) {
-	// TODO implement me
-	panic("implement me")
-}
-
-func (c *fakeFailedClient) InvokeInstance(req *function.InvokeRequest) (*function.NotifyRequest, error) {
-	// TODO implement me
-	panic("implement me")
-}
-
-func (c *fakeFailedClient) Kill(req *function.KillRequest) (*function.KillResponse, error) {
-	// TODO implement me
-	panic("implement me")
-}
-
 func (c *fakeFailedClient) CreateInstanceByLibRt(funcMeta api.FunctionMeta, args []api.Arg, invokeOpt api.InvokeOptions) (instanceID string, err error) {
 	InstanceID := ""
 	return InstanceID, nil
@@ -308,9 +291,6 @@ func Test_InvokeHandler(t *testing.T) {
 		}),
 		gomonkey.ApplyFunc(config.GetConfig, func() *types.Config {
 			return testConfig
-		}),
-		gomonkey.ApplyFunc(upgradecompatible.GetAccessFaaSSchedulerType, func() string {
-			return ""
 		}),
 		gomonkey.ApplyMethod(reflect.TypeOf(instancemanager.GetFaaSSchedulerInstanceManager()), "IsExist", func(_ *instancemanager.FaaSSchedulerInstanceManager) bool {
 			return true
@@ -467,10 +447,6 @@ func testFgStreamException(t *testing.T, testConfig *types.Config, funcNameDemo 
 	convey.Convey("invoke for fg stream upload exception", t, func() {
 		testConfig.StreamEnable = true
 		defer func() { testConfig.StreamEnable = false }()
-		defer gomonkey.ApplyFunc(stream.HTTPStreamInvokeHandler,
-			func(ctx interface{}, timeout interface{}) error {
-				return errors.New("mocked error")
-			}).Reset()
 		defer gomonkey.ApplyFunc(stream.IsHTTPUploadStream, func(r interface{}) bool {
 			return true
 		}).Reset()

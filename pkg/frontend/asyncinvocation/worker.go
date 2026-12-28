@@ -23,10 +23,9 @@ import (
 
 // WorkerPool is a semaphore-based worker pool for limiting concurrent async invocations.
 type WorkerPool struct {
-	sem       chan struct{}
-	maxCount  int64
-	current   int64
-	mu        sync.Mutex
+	sem      chan struct{}
+	maxCount int64
+	current  int64
 }
 
 // NewWorkerPool creates a new WorkerPool with the specified maximum concurrent count.
@@ -63,7 +62,7 @@ func (wp *WorkerPool) MaxCount() int64 {
 // workerPoolHolder holds the global worker pool.
 var (
 	globalWorkerPool *WorkerPool
-	workerPoolOnce  sync.Once
+	workerPoolOnce   sync.Once
 )
 
 // GetWorkerPool returns the global worker pool.

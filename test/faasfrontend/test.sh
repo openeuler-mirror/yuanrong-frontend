@@ -46,7 +46,6 @@ run_gocover_report()
     mkdir -p "${OUTPUT_PATH}"
 
     cd ${SRC_PATH}
-    find frontendsdk/ -type f -print0 | xargs -0 sed -i 's#"yuanrong.org/kernel/runtime/posixsdk"#"frontend/pkg/frontend/frontendsdk/posixsdk"#g'
     go test -tags function -gcflags=all=-l -covermode="${GOCOVER_MODE}" -coverprofile="$OUTPUT_PATH/faasfrontend.cover" -coverpkg="./..." "./..."
 
     if [ $? -ne 0 ]; then

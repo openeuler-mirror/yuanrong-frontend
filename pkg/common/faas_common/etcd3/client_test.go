@@ -94,14 +94,6 @@ func TestInitEtcdClientOK(t *testing.T) {
 		convey.So(GetMetaEtcdClient(), convey.ShouldNotBeNil)
 	})
 
-	convey.Convey("new CAEMetadataClient", t, func() {
-		err := InitParam().
-			WithCAEMetaEtcdConfig(EtcdConfig{}).
-			WithStopCh(stopCh).InitClient()
-		convey.So(err, convey.ShouldBeNil)
-		convey.So(GetCAEMetaEtcdClient(), convey.ShouldNotBeNil)
-	})
-
 	convey.Convey("new DataSystemEtcdClient", t, func() {
 		err := InitParam().
 			WithDataSystemEtcdConfig(EtcdConfig{}).
@@ -115,7 +107,6 @@ func TestInitEtcdClientFail(t *testing.T) {
 	var stopCh chan struct{}
 	routerEtcdClient = nil
 	metaEtcdClient = nil
-	caeMetaEtcdClient = nil
 	convey.Convey("new RouteClient", t, func() {
 		err := InitParam().
 			WithRouteEtcdConfig(EtcdConfig{}).
@@ -133,12 +124,6 @@ func TestInitEtcdClientFail(t *testing.T) {
 		stopCh = make(chan struct{})
 		err := InitParam().
 			WithRouteEtcdConfig(EtcdConfig{}).
-			WithStopCh(stopCh).InitClient()
-		convey.So(err, convey.ShouldNotBeNil)
-	})
-	convey.Convey("new  CAE MetadataClient", t, func() {
-		err := InitParam().
-			WithCAEMetaEtcdConfig(EtcdConfig{}).
 			WithStopCh(stopCh).InitClient()
 		convey.So(err, convey.ShouldNotBeNil)
 	})
@@ -242,33 +227,6 @@ func TestInitMetaEtcdClient(t *testing.T) {
 			}).Reset()
 			stop := make(chan struct{})
 			err := InitMetaEtcdClient(EtcdConfig{}, alarm.Config{}, stop)
-			convey.So(err, convey.ShouldNotBeNil)
-		})
-	})
-}
-
-func TestInitCAEMetaEtcdClient(t *testing.T) {
-	convey.Convey("InitCAEMetaEtcdClient", t, func() {
-		convey.Convey("failed to init", func() {
-			defer gomonkey.ApplyMethod(reflect.TypeOf(&EtcdInitParam{}), "InitClient",
-				func(e *EtcdInitParam) error {
-					return errors.New("failed to init")
-				}).Reset()
-			stop := make(chan struct{})
-			err := InitMetaEtcdClient(EtcdConfig{}, alarm.Config{}, stop)
-			convey.So(err, convey.ShouldNotBeNil)
-		})
-		convey.Convey("failed to heat beat", func() {
-			defer gomonkey.ApplyMethod(reflect.TypeOf(&EtcdInitParam{}), "InitClient",
-				func(e *EtcdInitParam) error {
-					caeMetaEtcdClient = &EtcdClient{}
-					return nil
-				}).Reset()
-			defer gomonkey.ApplyMethod(reflect.TypeOf(caeMetaEtcdClient), "EtcdHeatBeat", func(e *EtcdClient) error {
-				return errors.New("failed to heart beat")
-			}).Reset()
-			stop := make(chan struct{})
-			err := InitCAEMetaEtcdClient(EtcdConfig{}, alarm.Config{}, stop)
 			convey.So(err, convey.ShouldNotBeNil)
 		})
 	})

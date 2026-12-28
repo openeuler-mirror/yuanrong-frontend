@@ -147,13 +147,6 @@ type InstanceCreationRequest struct {
 	CustomResources map[string]int64 `json:"customResources,omitempty" valid:"optional"`
 }
 
-// InstanceCreationSuccessResponse is the struct returned by workermanager upon successful instance creation
-type InstanceCreationSuccessResponse struct {
-	HTTPResponse
-	Worker   *Worker   `json:"worker"`
-	Instance *Instance `json:"instance"`
-}
-
 // InstanceDeletionRequest is used to delete instance
 type InstanceDeletionRequest struct {
 	InstanceID  string `json:"instanceID"`
@@ -163,12 +156,6 @@ type InstanceDeletionRequest struct {
 	BusinessID  string `json:"businessID"`
 	Applier     string `json:"applier"`
 	Force       bool   `json:"force"`
-}
-
-// InstanceDeletionResponse is the struct returned by workermanager upon successful instance deletion
-type InstanceDeletionResponse struct {
-	HTTPResponse
-	Reserved bool `json:"reserved"`
 }
 
 // HookArgs keeps args of hook
@@ -265,15 +252,6 @@ type InnerWorkerData struct {
 	AllocatableCPU            int64            `json:"allocatableCPU"`
 	AllocatableMemory         int64            `json:"allocatableMemory"`
 	AllocatableCustomResource map[string]int64 `json:"allocatableCustomResource"`
-}
-
-// TerminateRequest sent from worker manager to worker to delete function instance
-type TerminateRequest struct {
-	RuntimeID   string `json:"runtime_id"`
-	FuncName    string `json:"function_name"`
-	FuncVersion string `json:"function_version"`
-	TenantID    string `json:"tenant_id"`
-	BusinessID  string `json:"business_id" valid:"optional"`
 }
 
 // UserAgency define AK/SK of user's agency
@@ -886,17 +864,6 @@ type RolloutResponse struct {
 	RegisterKey  string              `json:"registerKey"`
 	ErrorCode    int                 `json:"errorCode"`
 	ErrorMessage string              `json:"errorMessage"`
-}
-
-// NuwaRuntimeInfo contains ers workload info for function
-type NuwaRuntimeInfo struct {
-	WisecloudRuntimeId     string `json:"wisecloudRuntimeId"`
-	WisecloudSite          string `json:"wisecloudSite"`
-	WisecloudTenantId      string `json:"wisecloudTenantId"`
-	WisecloudApplicationId string `json:"wisecloudApplicationId"`
-	WisecloudServiceId     string `json:"wisecloudServiceId"`
-	WisecloudEnvironmentId string `json:"wisecloudEnvironmentId"`
-	EnvLabel               string `json:"envLabel"`
 }
 
 // CallHandlerResponse is the response returned by faas manager's CallHandler

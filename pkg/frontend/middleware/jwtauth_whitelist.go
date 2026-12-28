@@ -63,12 +63,6 @@ var defaultAuthWhitelist = []AuthWhitelistRule{
 		SkipAuth:  true,
 	},
 	{
-		Path:      "/serverless/v1/componentshealth",
-		Methods:   []string{"GET"},
-		MatchType: "exact",
-		SkipAuth:  true,
-	},
-	{
 		// Driver SDK capability discovery happens before authenticated initialization.
 		Path:      "/serverless/v1/capabilities",
 		Methods:   []string{"GET"},

@@ -74,9 +74,6 @@ const (
 	// RuntimeFuncDirName -
 	RuntimeFuncDirName = "func"
 
-	// FunctionTaskAppID -
-	FunctionTaskAppID = "function-task"
-
 	// BackpressureCode indicate that frontend should choose another proxy/worker and retry
 	BackpressureCode = 211429
 	// HeaderBackpressure indicate that proxy can backpressure this request
@@ -94,12 +91,8 @@ const (
 )
 
 const (
-	// WorkerManagerApplier mark the instance is created by minInstance
-	WorkerManagerApplier = "worker-manager"
 	// ASBResApplier mark the instance is created by ASBRes
 	ASBResApplier = "ASBRes"
-	// FunctionTaskApplier mark the instance is created by minInstance
-	FunctionTaskApplier = "functiontask"
 	// PredictionApplier mark the instance is created by smart warmer predict
 	PredictionApplier = "prediction"
 	// FaasSchedulerApplier the instance is created by faas scheduler
@@ -117,10 +110,6 @@ const (
 )
 
 const (
-	// FunctionAccessor - defines the microservice component name.
-	FunctionAccessor = "FunctionAccessor"
-	// FunctionTask -
-	FunctionTask = "FunctionTask"
 	// InstanceManager -
 	InstanceManager = "FunctionInstanceManager"
 	// StateManager -

@@ -41,7 +41,6 @@ var upgrader = websocket.Upgrader{
 type Session struct {
 	conn      *websocket.Conn
 	tenantID  string
-	clientID  string
 	processor *Processor
 	mu        sync.Mutex
 	ctx       context.Context

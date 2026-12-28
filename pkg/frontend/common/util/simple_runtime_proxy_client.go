@@ -879,30 +879,6 @@ func resolveDirectProxyOwner(ctx context.Context, instanceID string, capability 
 	return proxyrouting.Wait(ctx, instanceID, capability, transport)
 }
 
-func resolveLifecycleProxy(ctx context.Context, instanceID string, capability proxyrouting.Capability,
-	transport proxyrouting.Transport, excluded map[string]struct{},
-) (proxyrouting.OwnerRoute, error) {
-	if !execendpoint.Default().IsPaused(instanceID) {
-		return resolveDirectProxyOwner(ctx, instanceID, capability, transport)
-	}
-	endpoint, err := proxyrouting.Select(ctx, capability, excluded)
-	if err != nil {
-		return proxyrouting.OwnerRoute{}, fmt.Errorf("select paused instance %s control gateway: %w", instanceID, err)
-	}
-	address := endpoint.GRPCAddress
-	if transport == proxyrouting.TransportTCPTunnel {
-		address = endpoint.TCPTunnelAddress
-	}
-	if !proxyrouting.IsRoutableAddress(address) {
-		return proxyrouting.OwnerRoute{}, fmt.Errorf("selected paused instance %s gateway has no routable address", instanceID)
-	}
-	return proxyrouting.OwnerRoute{
-		OwnerProxyID: endpoint.NodeID,
-		Endpoint:     endpoint,
-		Address:      address,
-	}, nil
-}
-
 type frontendProxyGRPCClientPool struct {
 	mu    sync.Mutex
 	conns map[string]*grpc.ClientConn
@@ -1442,15 +1418,6 @@ func convertSimpleRuntimeCreateArgs(funcMeta api.FunctionMeta, args []api.Arg, c
 }
 
 // funcSpecDataArgValue extracts the funcSpecData (args[0]) as a string for diagnostics.
-func funcSpecDataArgValue(args []api.Arg) string {
-	for _, a := range args {
-		if a.Type == api.Value && len(a.Data) > 0 {
-			return string(a.Data)
-		}
-	}
-	return "<empty>"
-}
-
 func convertSimpleRuntimeInvokeArgsForRPC(funcMeta api.FunctionMeta, args []api.Arg) ([]*common.Arg, func()) {
 	converted := convertSimpleRuntimeArgs(args)
 	release := func() {}

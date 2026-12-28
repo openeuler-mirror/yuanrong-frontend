@@ -11,7 +11,6 @@ The following paths are whitelisted by default:
 | Path | Methods | Match Type | Description |
 |------|---------|------------|-------------|
 | `/healthz` | GET | exact | Health check endpoint |
-| `/serverless/v1/componentshealth` | GET | exact | Component health check |
 | `/client/v1/lease` | PUT, DELETE | exact | Lease management |
 | `/client/v1/lease/keepalive` | POST | exact | Lease keepalive |
 

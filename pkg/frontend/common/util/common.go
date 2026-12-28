@@ -27,7 +27,6 @@ import (
 	"frontend/pkg/common/faas_common/constant"
 	"frontend/pkg/common/faas_common/logger/log"
 	commonType "frontend/pkg/common/faas_common/types"
-	"frontend/pkg/frontend/config"
 	"frontend/pkg/frontend/types"
 )
 
@@ -65,9 +64,6 @@ func LibruntimeCustomResources(res map[string]int64) (int, int, map[string]float
 
 // ConvertResourceSpecs -
 func ConvertResourceSpecs(ctx *types.InvokeProcessContext, funcSpec *commonType.FuncSpec) (map[string]int64, error) {
-	if config.GetConfig().BusinessType == constant.BusinessTypeWiseCloud {
-		return nil, nil
-	}
 	resourceSpecs := make(map[string]int64)
 	setCPUMemory(ctx, funcSpec, resourceSpecs)
 	if funcSpec.ResourceMetaData.CustomResources != "" {

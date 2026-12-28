@@ -25,11 +25,6 @@ func BuildStreamContext(ctx interface{}, processCtx *types.InvokeProcessContext)
 	processCtx.StreamInfo = &types.StreamInvokeInfo{}
 }
 
-// HTTPStreamInvokeHandler -
-func HTTPStreamInvokeHandler(ctx interface{}, timeout interface{}) error {
-	return nil
-}
-
 // IsHTTPUploadStream -
 func IsHTTPUploadStream(r interface{}) bool {
 	return false

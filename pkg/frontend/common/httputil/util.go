@@ -184,14 +184,9 @@ func newFastHTTPClient(dialTimeout time.Duration) *fasthttp.Client {
 
 // InitTraceID init trace ID
 func InitTraceID(ctx *gin.Context) string {
-	var traceID string
-	if config.GetConfig().BusinessType == constant.BusinessTypeWiseCloud {
-		traceID = ctx.Request.Header.Get(constant.CaaSHeaderTraceID)
-	} else {
-		traceID = ctx.Request.Header.Get(constant.HeaderTraceID)
-		if traceID == "" {
-			traceID = ctx.Request.Header.Get(constant.HeaderRequestID)
-		}
+	traceID := ctx.Request.Header.Get(constant.HeaderTraceID)
+	if traceID == "" {
+		traceID = ctx.Request.Header.Get(constant.HeaderRequestID)
 	}
 	switch {
 	case traceID == "":
@@ -224,13 +219,8 @@ func TranslateInvokeMsgToCallReq(ctx *types.InvokeProcessContext) ([]byte, error
 	for key, value := range ctx.ReqHeader {
 		req.Header[key] = value
 	}
-	if config.GetConfig().BusinessType == constant.BusinessTypeWiseCloud {
-		req.Header[constant.CaaSHeaderRequestID] = ctx.TraceID
-	}
-	if config.GetConfig().BusinessType == constant.BusinessTypeFG {
-		req.Header = decryptSensitiveHeader(req.Header)
-		req.Header[constant.FGHeaderRequestID] = ctx.TraceID
-	}
+	req.Header = decryptSensitiveHeader(req.Header)
+	req.Header[constant.FGHeaderRequestID] = ctx.TraceID
 	req.Header["X-Trace-Id"] = ctx.TraceID
 	req.Path = ctx.ReqPath
 	req.Method = ctx.ReqMethod

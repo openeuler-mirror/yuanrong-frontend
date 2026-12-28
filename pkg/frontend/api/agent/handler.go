@@ -56,7 +56,6 @@ import (
 	"frontend/pkg/frontend/instancemanager"
 	"frontend/pkg/frontend/sandboxrouter/execendpoint"
 	"frontend/pkg/frontend/sandboxrouter/route"
-	"frontend/pkg/frontend/schedulerproxy"
 	"frontend/pkg/frontend/wsproxy"
 )
 
@@ -137,25 +136,25 @@ const (
 	defaultAgentMemory                = 2048
 	agentCreateGrpcDeadlineSeconds    = 70
 	agentCreateBusinessTimeoutSeconds = 70
-	agentInitTimeoutSeconds      = 305
-	agentGracefulShutdownSeconds = 15
-	agentPreStopTimeoutSeconds   = 10
-	maxPreStopTimeoutSec         = 180
-	agentShutdownReserveSeconds  = 5
-	defaultRecoverRetryTimes     = 3
-	agentDirectoryQuotaMB        = 512
-	agentInstanceType            = "reserved"
-	agentDelegateDirectory       = "/tmp"
-	agentConcurrency             = "1"
-	agentKillInstanceSignal      = constant.KillSignalVal
-	agentRunningPollTimeout      = 5 * time.Second
-	agentRunningPollInterval     = 200 * time.Millisecond
-	agentCreateTimeoutCode       = 3002
-	agentStorageResourceName     = "storage"
-	agentStorageBytesPerMiB      = 1024 * 1024
-	sshEnableEnv                 = "YR_FRONTEND_SSH_ENABLE"
-	sshPublicKeyDirectoryEnv     = "YR_SSH_BACKEND_PUBLIC_KEY_DIR"
-	sshContainerMountDirectory   = "/home/sn/ssh"
+	agentInitTimeoutSeconds           = 305
+	agentGracefulShutdownSeconds      = 15
+	agentPreStopTimeoutSeconds        = 10
+	maxPreStopTimeoutSec              = 180
+	agentShutdownReserveSeconds       = 5
+	defaultRecoverRetryTimes          = 3
+	agentDirectoryQuotaMB             = 512
+	agentInstanceType                 = "reserved"
+	agentDelegateDirectory            = "/tmp"
+	agentConcurrency                  = "1"
+	agentKillInstanceSignal           = constant.KillSignalVal
+	agentRunningPollTimeout           = 5 * time.Second
+	agentRunningPollInterval          = 200 * time.Millisecond
+	agentCreateTimeoutCode            = 3002
+	agentStorageResourceName          = "storage"
+	agentStorageBytesPerMiB           = 1024 * 1024
+	sshEnableEnv                      = "YR_FRONTEND_SSH_ENABLE"
+	sshPublicKeyDirectoryEnv          = "YR_SSH_BACKEND_PUBLIC_KEY_DIR"
+	sshContainerMountDirectory        = "/home/sn/ssh"
 )
 
 // getAgentExecutorFuncKey maps the requested runtime to the faas system executor function
@@ -194,17 +193,6 @@ func getAgentExecutorFuncKey(runtime string) string {
 	default:
 		return fmt.Sprintf(agentExecutorFormat, "PosixCustom")
 	}
-}
-
-var selectAgentSchedulerID = func(funcKey string) (string, error) {
-	schedulerInfo, err := schedulerproxy.Proxy.Get(funcKey, log.GetLogger())
-	if err != nil {
-		return "", err
-	}
-	if schedulerInfo == nil || schedulerInfo.InstanceInfo == nil || schedulerInfo.InstanceInfo.InstanceID == "" {
-		return "", fmt.Errorf("failed to get valid scheduler for funcKey %s", funcKey)
-	}
-	return schedulerInfo.InstanceInfo.InstanceID, nil
 }
 
 var waitForAgentInstanceRunning = func(instanceID, functionID, resourceSpecNote string) bool {

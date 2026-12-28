@@ -120,7 +120,7 @@ func TestPublicFunctionJWTSkipMiddleware(t *testing.T) {
 		},
 		{
 			name:         "Other API endpoint",
-			path:         "/serverless/v1/componentshealth",
+			path:         "/serverless/v1/capabilities",
 			method:       "GET",
 			expectedSkip: false,
 			description:  "Should not process other API endpoints",
@@ -322,7 +322,7 @@ func TestIsInvokeURL(t *testing.T) {
 		},
 		{
 			name:     "Other API URL",
-			path:     "/serverless/v1/componentshealth",
+			path:     "/serverless/v1/capabilities",
 			expected: false,
 		},
 		{

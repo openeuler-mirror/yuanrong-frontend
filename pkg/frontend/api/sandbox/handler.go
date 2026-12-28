@@ -1241,14 +1241,6 @@ func prepareSandboxRRTHTTP(req *CreateV1Request) {
 	req.Env["RRT_HTTP_PORT"] = strconv.Itoa(sandboxDefaultRRTHTTPPort)
 }
 
-func usesSandboxRRTRuntime(runtime string) bool {
-	selectedRuntime := strings.ToLower(strings.TrimSpace(runtime))
-	if selectedRuntime == "" {
-		selectedRuntime = defaultSandboxRuntime
-	}
-	return selectedRuntime == "rust" || selectedRuntime == "rrt" || selectedRuntime == "rrt-runtime"
-}
-
 func prepareSandboxTunnel(req *CreateV1Request) *TunnelInfo {
 	if !req.Tunnel.Enabled {
 		return nil

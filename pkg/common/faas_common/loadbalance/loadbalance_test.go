@@ -21,7 +21,6 @@ import (
 	"strconv"
 	"sync"
 	"testing"
-	"time"
 
 	"github.com/smartystreets/goconvey/convey"
 	"github.com/stretchr/testify/assert"
@@ -172,48 +171,6 @@ func TestSimpleCHGeneric_Add(t *testing.T) {
 
 	next = con.Next("n1", false)
 	assert.Equal(t, "", next)
-}
-
-func TestLimiterCHGeneric(t *testing.T) {
-	limiter := NewLimiterCHGeneric(5 * time.Second)
-	limiter.Add("n1", 0)
-	limiter.Add("n2", 0)
-	limiter.Add("n3", 0)
-
-	next := limiter.Next("func1", false)
-	assert.Equal(t, "n1", next)
-
-	limiter.SetStain("func1", "n1")
-
-	next = limiter.Next("func1", false)
-	assert.Equal(t, "n3", next)
-
-	limiter.SetStain("func1", "n3")
-
-	next = limiter.Next("func1", false)
-	assert.Equal(t, "n2", next)
-
-	limiter.SetStain("func1", "n2")
-
-	next = limiter.Next("func1", false)
-	assert.Equal(t, nil, next)
-
-	time.Sleep(5 * time.Second)
-
-	next = limiter.Next("func1", false)
-	assert.Equal(t, "n2", next)
-
-	limiter.Remove("n2")
-
-	next = limiter.Next("func1", false)
-	assert.Equal(t, "n1", next)
-
-	limiter.RemoveAll()
-
-	next = limiter.Next("func1", false)
-	assert.Equal(t, "", next)
-
-	limiter.Reset()
 }
 
 func TestLBFactory(t *testing.T) {

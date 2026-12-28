@@ -35,7 +35,6 @@ import (
 	commonType "frontend/pkg/common/faas_common/types"
 	"frontend/pkg/common/faas_common/utils"
 	"frontend/pkg/frontend/types"
-	"frontend/pkg/frontend/upgradecompatible"
 )
 
 const (
@@ -70,7 +69,6 @@ var (
 	fConfig    = &types.Config{}
 	nativeAz   = ""
 	loadAzOnce sync.Once
-	stopCh     = make(chan struct{})
 )
 
 // MetricServerConfig define monitoring server config
@@ -108,18 +106,11 @@ func InitFunctionConfig(data []byte) error {
 	initDefaultLocalAuthConfig()
 	initDefaultHeartbeatConfig()
 	initDefaultHTTPConfig()
-	err = initWatchConfig(fConfig, stopCh)
-	if err != nil {
-		return err
-	}
 	return nil
 }
 
 // loadFunctionConfig is used to initialize the config
 func loadFunctionConfig(config *types.Config) error {
-	if config.BusinessType == constant.BusinessTypeWiseCloud && config.DataSystemConfig == nil {
-		return fmt.Errorf("invalid config: empty data system config in caas type")
-	}
 	if config.RouterEtcd.UseSecret {
 		etcd3.SetETCDTLSConfig(&config.RouterEtcd)
 	}
@@ -231,13 +222,6 @@ func InitEtcd(stopCh <-chan struct{}) error {
 
 	if err := etcd3.InitMetaEtcdClient(fConfig.MetaEtcd, fConfig.AlarmConfig, stopCh); err != nil {
 		return fmt.Errorf("faaSFrontend failed to init metadata etcd: %s", err.Error())
-	}
-
-	if len(fConfig.CAEMetaEtcd.Servers) != 0 {
-		if err := etcd3.InitCAEMetaEtcdClient(fConfig.CAEMetaEtcd, fConfig.AlarmConfig, stopCh); err != nil {
-			return fmt.Errorf("faaSFrontend failed to init cae metadata etcd: %s", err.Error())
-		}
-		log.GetLogger().Infof("init CAEMetaEtcd success")
 	}
 
 	if len(fConfig.DataSystemEtcd.Servers) != 0 {
@@ -355,16 +339,4 @@ func initDefaultHeartbeatConfig() {
 	if fConfig.HeartbeatConfig.HeartbeatTimeoutThreshold <= 0 {
 		fConfig.HeartbeatConfig.HeartbeatTimeoutThreshold = defaultHeartbeatTimeoutThreshold
 	}
-}
-
-func initWatchConfig(config *types.Config, stopCh <-chan struct{}) error {
-	upgradecompatible.SetAccessFaaSSchedulerType(config.AccessFaaSSchedulerType)
-	if config.WatchedConfigFilePath == "" {
-		return nil
-	}
-	err := upgradecompatible.WatchConfig(config.WatchedConfigFilePath, stopCh)
-	if err != nil {
-		return fmt.Errorf("watch file [%s] failed, err: %v", config.WatchedConfigFilePath, err)
-	}
-	return nil
 }

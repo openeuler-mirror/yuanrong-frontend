@@ -40,8 +40,6 @@ type Request struct {
 // LBType is the type of load loadbalance algorithm
 type LBType int
 
-const defaultCHGenericConcurrency = 100
-
 // LoadBalance is the interface of loadbalance algorithm
 type LoadBalance interface {
 	Next(name string, move bool) interface{} // move parameter controls whether the hash loop moves

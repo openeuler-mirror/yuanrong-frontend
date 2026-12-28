@@ -74,9 +74,7 @@ func TestTranslateInvokeMsgToCallReq(t *testing.T) {
 
 	convey.Convey("TranslateInvokeMsgToCallReq success", t, func() {
 		defer gomonkey.ApplyFunc(config.GetConfig, func() *types.Config {
-			return &types.Config{
-				BusinessType: constant.BusinessTypeWiseCloud,
-			}
+			return &types.Config{}
 		}).Reset()
 		_, err := TranslateInvokeMsgToCallReq(&types.InvokeProcessContext{
 			ReqHeader:  map[string]string{},
@@ -119,9 +117,7 @@ func TestInitTraceID(t *testing.T) {
 	convey.Convey("InitTraceID", t, func() {
 		convey.Convey("not empty", func() {
 			defer gomonkey.ApplyFunc(config.GetConfig, func() *types.Config {
-				return &types.Config{
-					BusinessType: constant.BusinessTypeWiseCloud,
-				}
+				return &types.Config{}
 			}).Reset()
 			rw := httptest.NewRecorder()
 			ctx, _ := gin.CreateTestContext(rw)

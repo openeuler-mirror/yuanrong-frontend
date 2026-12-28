@@ -27,8 +27,6 @@ const (
 const (
 	// BusinessTypeFG is the business type of FunctionGraph
 	BusinessTypeFG = iota
-	// BusinessTypeWiseCloud is the business type of WiseCloud
-	BusinessTypeWiseCloud
 )
 
 const (
@@ -557,8 +555,6 @@ const (
 const (
 	// BusinessTypeAgent -
 	BusinessTypeAgent = "AGENT"
-	// EnableAgentCRDRegistry -
-	EnableAgentCRDRegistry = "ENABLE_AGENT_CRD_REGISTRY"
 	// NodeNameSpaceSelectorKey the function is not in the default namespace, mark the node selector key.
 	NodeNameSpaceSelectorKey = "node-namespace"
 )

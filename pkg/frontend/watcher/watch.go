@@ -18,7 +18,6 @@
 package watcher
 
 import (
-	"frontend/pkg/common/faas_common/constant"
 	"frontend/pkg/common/faas_common/logger/log"
 	"frontend/pkg/frontend/config"
 )
@@ -35,13 +34,6 @@ func StartWatch(stopCh <-chan struct{}) error {
 		log.GetLogger().Infof("lease bypass enabled, skip starting remoteClientLease watcher")
 	}
 	go startWatchFunctionMeta(stopCh)
-	go startWatchFunctionCR(stopCh)
-	if config.GetConfig().BusinessType == constant.BusinessTypeFG {
-		go startWatchCAEFunctionMeta(stopCh)
-		go startWatchFunctionProxy(stopCh)
-	}
-	go startWatchCAEFunctionMeta(stopCh)
-	go startWatchFunctionProxy(stopCh)
 	go startWatchAlias(stopCh)
 	go startWatchTenantQOS(stopCh)
 	go startWatchInstanceInfo(stopCh)

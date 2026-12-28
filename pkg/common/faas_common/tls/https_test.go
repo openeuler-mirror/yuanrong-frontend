@@ -18,7 +18,6 @@ package tls
 
 import (
 	"crypto/tls"
-	"encoding/pem"
 	"errors"
 	"io/ioutil"
 	"os"
@@ -28,8 +27,6 @@ import (
 	"github.com/agiledragon/gomonkey/v2"
 	"github.com/smartystreets/goconvey/convey"
 	"github.com/stretchr/testify/assert"
-
-	"frontend/pkg/common/crypto"
 )
 
 func TestGetURLScheme(t *testing.T) {
@@ -43,9 +40,6 @@ func TestGetURLScheme(t *testing.T) {
 
 func TestInitTLSConfig(t *testing.T) {
 	p := gomonkey.ApplyFunc(ioutil.ReadFile, func(filename string) ([]byte, error) {
-		return nil, nil
-	})
-	p.ApplyFunc(containPassPhase, func(keyContent []byte, passPhase string, decryptTool string, isHttps bool) (Content []byte, err error) {
 		return nil, nil
 	})
 	p.ApplyFunc(tls.X509KeyPair, func(certPEMBlock, keyPEMBlock []byte) (tls.Certificate, error) {
@@ -64,69 +58,6 @@ func TestInitTLSConfig(t *testing.T) {
 func TestGetClientTLSConfig(t *testing.T) {
 	actual := GetClientTLSConfig()
 	assert.Equal(t, tlsConfig, actual)
-}
-
-func TestContainPassPhase(t *testing.T) {
-	convey.Convey("ContainPassPhase", t, func() {
-		errCtrl := ""
-		patches := []*gomonkey.Patches{
-			gomonkey.ApplyFunc(crypto.DecryptPEMBlock, func(b *pem.Block, password []byte) ([]byte, error) {
-				if errCtrl == "returnError" {
-					return nil, errors.New("some error")
-				}
-				return nil, nil
-			}),
-		}
-		defer func() {
-			for idx := range patches {
-				patches[idx].Reset()
-			}
-		}()
-		convey.Convey("http error case 1", func() {
-			keyContent := []byte{}
-			passPhase := ""
-			isHttps := false
-			content, err := containPassPhase(keyContent, passPhase, "LOCAL", isHttps)
-			convey.So(err, convey.ShouldBeNil)
-			convey.So(content, convey.ShouldBeNil)
-		})
-		convey.Convey("https error case 1", func() {
-			keyContent := []byte{}
-			passPhase := ""
-			isHttps := true
-			content, err := containPassPhase(keyContent, passPhase, "LOCAL", isHttps)
-			convey.So(err, convey.ShouldNotBeNil)
-			convey.So(err.Error(), convey.ShouldEqual, "failed to decode key file")
-			convey.So(content, convey.ShouldBeNil)
-		})
-		convey.Convey("Decrypt error", func() {
-			defer gomonkey.ApplyFunc(pem.Decode, func(data []byte) (p *pem.Block, rest []byte) {
-				return nil, nil
-			}).Reset()
-			keyContent := pem.EncodeToMemory(&pem.Block{
-				Type:    "MESSAGE",
-				Headers: map[string]string{"DEK-Info": "test"},
-				Bytes:   []byte("test containPassPhase")})
-			passPhase := "abc"
-			isHttps := true
-			errCtrl = "returnError"
-			content, err := containPassPhase(keyContent, passPhase, "LOCAL", isHttps)
-			convey.So(err, convey.ShouldNotBeNil)
-			convey.So(content, convey.ShouldBeNil)
-		})
-		convey.Convey("Decrypt success", func() {
-			keyContent := pem.EncodeToMemory(&pem.Block{
-				Type:    "MESSAGE",
-				Headers: map[string]string{"DEK-Info": "test"},
-				Bytes:   []byte("test containPassPhase")})
-			passPhase := "abc"
-			isHttps := true
-			errCtrl = ""
-			content, err := containPassPhase(keyContent, passPhase, "LOCAL", isHttps)
-			convey.So(err, convey.ShouldBeNil)
-			convey.So(content, convey.ShouldNotBeNil)
-		})
-	})
 }
 
 func TestLoadCerts(t *testing.T) {
@@ -158,13 +89,6 @@ func Test_parseSSLProtocol(t *testing.T) {
 		convey.So(parseSSLProtocol("TLSv1.2"), convey.ShouldEqual, tls.VersionTLS12)
 		convey.So(parseSSLProtocol("abc"), convey.ShouldEqual, 0)
 	})
-}
-
-func Test_parseURL(t *testing.T) {
-	url := ParseURL("http://test.com")
-	assert.Equal(t, url, "test.com")
-	url1 := ParseURL("test.com")
-	assert.Equal(t, url1, "test.com")
 }
 
 func TestGetClientTLSConfig_Multi(t *testing.T) {
@@ -231,18 +155,6 @@ func Test_loadCertAndKeyBytes(t *testing.T) {
 	patches := [...]*gomonkey.Patches{
 		gomonkey.ApplyFunc(ioutil.ReadFile, func(filename string) ([]byte, error) {
 			return []byte("abc"), nil
-		}),
-		gomonkey.ApplyFunc(pem.Decode, func(data []byte) (p *pem.Block, rest []byte) {
-			return &pem.Block{}, []byte{}
-		}),
-		gomonkey.ApplyFunc(crypto.IsEncryptedPEMBlock, func(b *pem.Block) bool {
-			return true
-		}),
-		gomonkey.ApplyFunc(crypto.DecryptPEMBlock, func(b *pem.Block, password []byte) ([]byte, error) {
-			return []byte{}, nil
-		}),
-		gomonkey.ApplyFunc(pem.EncodeToMemory, func(b *pem.Block) []byte {
-			return []byte("abc")
 		}),
 	}
 	defer func() {

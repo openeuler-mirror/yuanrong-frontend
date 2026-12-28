@@ -487,20 +487,6 @@ func (h *Handler) loginWithPassword(ctx context.Context, username, password stri
 }
 
 // parseIamToken parses an IAM JWT token and extracts key claims
-func parseIamToken(token string) (map[string]interface{}, error) {
-	parsed, err := jwtauth.ParseJWT(token)
-	if err != nil {
-		return nil, fmt.Errorf("failed to parse JWT: %w", err)
-	}
-
-	return map[string]interface{}{
-		"tenant_id": parsed.Payload.Sub,
-		"role":      parsed.Payload.Role,
-		"exp":       parsed.Payload.Exp,
-	}, nil
-}
-
-// generateState generates a random state string for CSRF protection
 func generateState() string {
 	nonce := make([]byte, 16)
 	_, _ = rand.Read(nonce)
@@ -1006,106 +992,6 @@ func (h *Handler) TokenPageHandler(c *gin.Context) {
 	c.Data(http.StatusOK, "text/html; charset=utf-8", []byte(html))
 }
 
-func renderAuthPage(c *gin.Context, title, subtitle, actionPath, buttonText string) {
-	pathPrefix := strings.TrimRight(c.GetHeader("X-Forwarded-Prefix"), "/")
-	actionURL := pathPrefix + actionPath
-	if !strings.Contains(actionPath, "next=") {
-		if next := url.QueryEscape(getRequestedPostAuthPath(c)); next != "" {
-			separator := "?"
-			if strings.Contains(actionURL, "?") {
-				separator = "&"
-			}
-			actionURL += separator + "next=" + next
-		}
-	}
-	homeURL := pathPrefix + "/"
-
-	html := fmt.Sprintf(`<!DOCTYPE html>
-<html>
-<head>
-	<title>YuanRong %s</title>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<style>
-		* {
-			margin: 0;
-			padding: 0;
-			box-sizing: border-box;
-		}
-		body {
-			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-			background: linear-gradient(135deg, #667eea 0%%, #764ba2 100%%);
-			min-height: 100vh;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			padding: 20px;
-		}
-		.container {
-			background: white;
-			border-radius: 12px;
-			box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-			max-width: 520px;
-			width: 100%%;
-			padding: 48px 36px;
-			text-align: center;
-		}
-		h1 {
-			font-size: 30px;
-			color: #2d3748;
-			margin-bottom: 14px;
-		}
-		.subtitle {
-			color: #718096;
-			line-height: 1.7;
-			margin-bottom: 28px;
-		}
-		.action {
-			display: inline-block;
-			width: 100%%;
-			text-decoration: none;
-			background: linear-gradient(135deg, #667eea 0%%, #764ba2 100%%);
-			color: white;
-			padding: 14px 20px;
-			border-radius: 8px;
-			font-weight: 600;
-			font-size: 16px;
-		}
-		.action:hover {
-			opacity: 0.95;
-		}
-		.back-link {
-			display: inline-block;
-			color: #667eea;
-			text-decoration: none;
-			margin-top: 18px;
-			font-size: 14px;
-		}
-		.back-link:hover {
-			text-decoration: underline;
-		}
-		.tip {
-			margin-top: 20px;
-			font-size: 13px;
-			color: #a0aec0;
-		}
-	</style>
-</head>
-<body>
-	<div class="container">
-		<h1>%s</h1>
-		<p class="subtitle">%s</p>
-		<a class="action" href="%s">%s</a>
-		<a class="back-link" href="%s">← 返回首页</a>
-		<p class="tip">认证成功后会自动跳转回平台首页。</p>
-	</div>
-</body>
-</html>`, title, title, subtitle, actionURL, buttonText, homeURL)
-
-	c.Data(http.StatusOK, "text/html; charset=utf-8", []byte(html))
-}
-
-// getRedirectURI constructs the OAuth2 redirect URI
 func getRedirectURI(c *gin.Context) string {
 	pathPrefix := strings.TrimRight(c.GetHeader("X-Forwarded-Prefix"), "/")
 	return getBaseURL(c) + pathPrefix + "/auth/callback"

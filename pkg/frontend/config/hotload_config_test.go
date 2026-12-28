@@ -61,15 +61,6 @@ var (
 			KeyFile:   defaultMetaEtcdKeyfile,
 			SslEnable: true,
 		},
-		CAEMetaEtcd: etcd3.EtcdConfig{
-			Servers:   []string{"127.0.0.1:2379"},
-			User:      "root",
-			Password:  "00001",
-			CaFile:    defaultMetaEtcdCafile,
-			CertFile:  defaultMetaEtcdCertfile,
-			KeyFile:   defaultMetaEtcdKeyfile,
-			SslEnable: true,
-		},
 		RouterEtcd: etcd3.EtcdConfig{
 			Servers:   []string{"127.0.0.2:2379"},
 			User:      "root",
@@ -104,9 +95,6 @@ var (
 			MaxRequestBodySize:        6,
 		},
 		MetaEtcd: etcd3.EtcdConfig{
-			SslEnable: true,
-		},
-		CAEMetaEtcd: etcd3.EtcdConfig{
 			SslEnable: true,
 		},
 		RouterEtcd: etcd3.EtcdConfig{
@@ -179,8 +167,6 @@ func TestHotLoadConfig(t *testing.T) {
 
 		convey.So(GetConfig().MetaEtcd.SslEnable, convey.ShouldEqual,
 			testConfig.MetaEtcd.SslEnable)
-		convey.So(GetConfig().CAEMetaEtcd.SslEnable, convey.ShouldEqual,
-			testConfig.CAEMetaEtcd.SslEnable)
 		convey.So(GetConfig().RouterEtcd.SslEnable, convey.ShouldEqual,
 			testConfig.RouterEtcd.SslEnable)
 		close(stopCh)
@@ -226,8 +212,6 @@ func TestHotLoadConfig(t *testing.T) {
 
 		convey.So(GetConfig().MetaEtcd.SslEnable, convey.ShouldEqual,
 			testConfig.MetaEtcd.SslEnable)
-		convey.So(GetConfig().CAEMetaEtcd.SslEnable, convey.ShouldEqual,
-			testConfig.CAEMetaEtcd.SslEnable)
 		convey.So(GetConfig().RouterEtcd.SslEnable, convey.ShouldEqual,
 			testConfig.RouterEtcd.SslEnable)
 		close(stopCh)

@@ -76,13 +76,3 @@ func functionMetaHandler(event *etcd3.Event) {
 		return
 	}
 }
-
-func startWatchCAEFunctionMeta(stopCh <-chan struct{}) {
-	etcdClient := etcd3.GetCAEMetaEtcdClient()
-	if etcdClient == nil {
-		return
-	}
-	watcher := etcd3.NewEtcdWatcher(constant.FunctionPrefix, functionMetaFilter,
-		functionMetaHandler, stopCh, etcdClient)
-	watcher.StartWatch()
-}

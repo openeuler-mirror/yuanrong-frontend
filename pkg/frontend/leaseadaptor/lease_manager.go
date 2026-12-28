@@ -45,8 +45,6 @@ import (
 )
 
 const (
-	renewAction = "retain"
-
 	idleHoldTime               = 100 // millisecond
 	defaultAcquireLeaseTimeout = 120 // second
 	defaultRetainLeaseTime     = 200
@@ -430,18 +428,6 @@ type BatchRetainLeaseInfosArr struct {
 	arr []*BatchRetainLeaseInfos
 }
 
-func (flps *FuncKeyLeasePools) getProxyManager() *schedulerproxy.ProxyManager {
-	if flps.ringName == nil {
-		return schedulerproxy.Proxy
-	}
-	switch flps.ringName.Name {
-	case constant.BlueRing:
-		return schedulerproxy.BlueProxy
-	default:
-		return schedulerproxy.Proxy
-	}
-}
-
 func getProxyManagerByRing(ringName string) *schedulerproxy.ProxyManager {
 	switch ringName {
 	case constant.BlueRing:
@@ -714,7 +700,6 @@ type LeasePool struct {
 	stopCh           chan struct{}
 	sync.RWMutex
 	logger        api.FormatLogger
-	leasePoolKey  string
 	inFlightCount atomic.Int32
 	pendingNum    atomic.Int32
 	ringName      *types.RingName
@@ -743,20 +728,6 @@ func newInstanceLeasePool(funcKey string, option *commontypes.AcquireOption, rin
 		logger:           log.GetLogger().With(zap.Any("poolKey", getPoolKey(funcKey, option))),
 		inFlightCount:    atomic.Int32{},
 		ringName:         ringName,
-	}
-}
-
-func (lp *LeasePool) getProxyManager() *schedulerproxy.ProxyManager {
-	lp.RLock()
-	defer lp.RUnlock()
-	if lp.ringName == nil {
-		return schedulerproxy.Proxy
-	}
-	switch lp.ringName.Name {
-	case constant.BlueRing:
-		return schedulerproxy.BlueProxy
-	default:
-		return schedulerproxy.Proxy
 	}
 }
 

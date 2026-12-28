@@ -45,39 +45,6 @@ func TestStartWatchFunctionMeta(t *testing.T) {
 	})
 }
 
-func TestStartWatchCAEFunctionMeta(t *testing.T) {
-	convey.Convey("StartWatch 01", t, func() {
-		patches := []*gomonkey.Patches{
-			gomonkey.ApplyMethod(reflect.TypeOf(&etcd3.EtcdWatcher{}), "StartWatch", func(ew *etcd3.EtcdWatcher) {
-			}),
-			gomonkey.ApplyFunc(etcd3.GetCAEMetaEtcdClient, func() *etcd3.EtcdClient {
-				return &etcd3.EtcdClient{}
-			}),
-		}
-		defer func() {
-			for _, patch := range patches {
-				time.Sleep(100 * time.Millisecond)
-				patch.Reset()
-			}
-		}()
-		startWatchCAEFunctionMeta(make(chan struct{}))
-	})
-
-	convey.Convey("StartWatch 02", t, func() {
-		patches := []*gomonkey.Patches{
-			gomonkey.ApplyMethod(reflect.TypeOf(&etcd3.EtcdWatcher{}), "StartWatch", func(ew *etcd3.EtcdWatcher) {
-			}),
-		}
-		defer func() {
-			for _, patch := range patches {
-				time.Sleep(100 * time.Millisecond)
-				patch.Reset()
-			}
-		}()
-		startWatchCAEFunctionMeta(make(chan struct{}))
-	})
-}
-
 func Test_FunctionMetaFilter(t *testing.T) {
 	convey.Convey("filter", t, func() {
 		convey.Convey("len false", func() {

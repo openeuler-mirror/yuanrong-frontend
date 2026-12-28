@@ -29,16 +29,6 @@ import (
 const (
 	// 节点已准备好对外服务
 	dataSystemStatusReady = "ready"
-	// 节点启动
-	dataSystemStatusStart = "start"
-	// 节点重启
-	dataSystemStatusRestart = "restart"
-	// 节点对账恢复中
-	dataSystemStatusRecover = "recover"
-	// etcd故障期间重启的状态
-	dataSystemStatusDRst = "d_rst"
-	// 节点退出（主动缩容）
-	dataSystemStatusExiting = "exiting"
 )
 
 const (
@@ -63,8 +53,6 @@ var (
 
 // LocalDataSystemStatusCache 本地数据系统状态缓存结构体
 type LocalDataSystemStatusCache struct {
-	status string
-	lock   sync.RWMutex
 }
 
 func initDataSystemHealthCheck(ip, status string) {

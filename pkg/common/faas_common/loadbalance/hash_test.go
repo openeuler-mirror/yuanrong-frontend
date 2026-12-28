@@ -20,7 +20,6 @@ package loadbalance
 import (
 	"fmt"
 	"testing"
-	"time"
 
 	"github.com/smartystreets/goconvey/convey"
 )
@@ -125,30 +124,5 @@ func TestCHGeneric_Previous(t *testing.T) {
 
 		previous = generic.Previous("node2", true)
 		convey.So(previous, convey.ShouldEqual, "node3")
-	})
-}
-
-func TestLimiterCHGeneric_DeleteBalancer(t *testing.T) {
-	convey.Convey("LimiterCHGeneric_DeleteBalancer", t, func() {
-		generic := NewLimiterCHGeneric(1 * time.Second)
-		generic.Add("node1", 0)
-		generic.Add("node2", 0)
-		generic.Add("node3", 0)
-
-		next1 := generic.Next("function1", false)
-		convey.So(next1, convey.ShouldEqual, "node2")
-		next2 := generic.Next("function2", false)
-		convey.So(next2, convey.ShouldEqual, "node3")
-
-		_, ok := generic.limiter["function1"]
-		_, exist := generic.anchorPoint["function1"]
-		convey.So(ok, convey.ShouldBeTrue)
-		convey.So(exist, convey.ShouldBeTrue)
-
-		generic.DeleteBalancer("function1")
-		_, ok = generic.limiter["function1"]
-		_, exist = generic.anchorPoint["function1"]
-		convey.So(ok, convey.ShouldBeFalse)
-		convey.So(exist, convey.ShouldBeFalse)
 	})
 }

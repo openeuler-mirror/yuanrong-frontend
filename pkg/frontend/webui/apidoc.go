@@ -784,18 +784,6 @@ func HandleAPIDoc(w http.ResponseWriter, r *http.Request) {
                     </div>
                 </div>
 
-                <div class="api-endpoint" onclick="toggleDetails(this)">
-                    <div class="api-header">
-                        <span class="method get">GET</span>
-                        <span class="endpoint-path">/serverless/v1/componentshealth</span>
-                        <span class="expand-icon">▶</span>
-                    </div>
-                    <div class="api-details">
-                        <div class="api-description">
-                            Cluster component health check. Returns the health status of all components.
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
 
